@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../assets/maintenance-pro.js?v=1"></script>
+<script>try{if(/[?&]abonnement=/.test(location.search))sessionStorage.setItem('captivo_pro_annonce','1')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Mon espace · Captivo Pro</title>
@@ -11,6 +12,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
 <link rel="stylesheet" href="../assets/app.css">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Captivo Pro">
+<style>
+.sub-card.ty{text-align:center;border-color:rgba(214,182,120,.55);background:radial-gradient(500px 220px at 50% 0,rgba(214,182,120,.16),transparent 70%)}
+.sub-card.ty h3{font-family:Georgia,serif;font-weight:400;font-size:24px;margin:8px 0 10px}.sub-card.ty h3 em{color:var(--ac,#d6b678)}
+.sub-card.ty p{max-width:520px;margin:0 auto 10px;line-height:1.6}.sub-card.ty .btn{margin-top:8px}
+.ty-ck{width:64px;height:64px;margin:4px auto 0}.ty-ck svg{width:100%;height:100%;fill:none;stroke:#d6b678;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ty-ck circle{stroke-dasharray:151;stroke-dashoffset:151;animation:tyd .7s ease forwards}.ty-ck path{stroke-dasharray:40;stroke-dashoffset:40;animation:tyd .4s .6s ease forwards}
+@keyframes tyd{to{stroke-dashoffset:0}}.ty-sync{color:#d6b678}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(214,182,120,.3);border-top-color:#d6b678;border-radius:50%;vertical-align:-2px;margin-right:6px;animation:spn .7s linear infinite}
+@keyframes spn{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
 <div class="top"><div><a href="../index.html"><img class="logo-img" alt="Captivo Pro" src="../assets/logo.svg"></a><span class="who"><small id="who"></small><button id="out" type="button">Déconnexion</button></span></div></div>
@@ -172,7 +183,7 @@ function show(t){
   ctx.tab=t;
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
   $('#gr').hidden=(t==='liste'||t==='abo');$('#ls').hidden=t!=='liste';$('#ab').hidden=t!=='abo';
-  if(t==='liste')list();else if(t==='abo')abo();else{S.type=t;fill();lines();offreUI();draw()}
+  if(t==='liste')list();else if(t==='abo'){abo();if(!ctx.warm){ctx.warm=1;sb.functions.invoke('create-checkout',{body:{warm:true}}).catch(()=>{})}}else{S.type=t;fill();lines();offreUI();draw()}
 }
 const ST_U=['Brouillon','Envoyé','Payé'],ST_S=['Signé','Payé'];
 function list(){
@@ -185,7 +196,13 @@ function abo(){
   const stTxt={essai:access()?'Essai gratuit (janvier 2027 offert)':'Essai terminé',actif:'Actif',impaye:'Paiement en échec',resilie:access()?'Résilié (actif jusqu’à la fin de la période payée)':'Résilié'}[s.status]||'—';
   const subd=!!s.stripe_subscription_id&&s.status!=='resilie';const first=!!s.current_period_end&&!!s.trial_ends_at&&new Date(s.current_period_end).getTime()<=new Date(s.trial_ends_at).getTime()+3600e3;
   const mailto=`mailto:${CP.CONTACT}?subject=${encodeURIComponent('Demande de remboursement – '+(s.numero||''))}&body=${encodeURIComponent('Nom :\nPrénom :\nNuméro d’abonnement : '+(s.numero||'')+'\n\nMotif :\n')}`;
-  $('#ab').innerHTML=`<div class="sub-card"><h3>Mon abonnement</h3>
+  const jp=ctx.justPaid;
+  const thanks=jp?`<div class="sub-card ty"><div class="ty-ck" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+  <h3>Merci, bienvenue dans <em>Captivo Pro</em> !</h3>
+  <p>Votre abonnement <b>${jp==='annuel'?'annuel (85 € par an)':'mensuel (7,99 € par mois)'}</b> est enregistré.${new Date()<new Date('2027-02-01')?' Rien n’est prélevé avant le <b>1er février 2027</b> : profitez de Captivo Pro gratuitement jusque-là.':''}</p>
+  ${ctx.sub&&ctx.sub.stripe_subscription_id?'':'<p class="note"><span class="spin" aria-hidden="true"></span><span class="ty-sync">Activation en cours…</span></p>'}
+  <button class="btn" type="button" id="tyGo">Créer mon premier devis</button></div>`:'';
+  $('#ab').innerHTML=thanks+`<div class="sub-card"><h3>Mon abonnement</h3>
   <div class="kv"><span>Numéro d’abonnement</span><b id="nu">${esc(s.numero||'—')}</b></div>
   <div class="kv"><span>Statut</span><b>${esc(stTxt)}</b></div>
   ${end&&s.status==='essai'?`<div class="kv"><span>Gratuit jusqu’au</span><b>${frD(end)}</b></div><div class="kv"><span>Premier paiement</span><b>1er février 2027</b></div>`:''}
@@ -202,9 +219,11 @@ function abo(){
   <p><a class="btn ghost" href="${mailto}">Écrire pour un remboursement</a></p><p class="note">Assistance : lundi au vendredi, 8h–12h et 14h–20h · ${CP.CONTACT}</p></div>`;
 }
 async function pay(fn,body){
-  const m=$('#payMsg');m.textContent='Un instant…';
+  const m=$('#payMsg');if(ctx.paying)return;ctx.paying=true;
+  document.querySelectorAll('#ab [data-plan],#portal').forEach(b=>b.disabled=true);
+  m.innerHTML='<span class="spin" aria-hidden="true"></span> Ouverture de la page de paiement sécurisée Stripe…';
   const{data,error}=await sb.functions.invoke(fn,{body});
-  if(error||!data||!data.url){m.textContent='Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant ou écrivez-nous à '+CP.CONTACT+'.';return}
+  if(error||!data||!data.url){ctx.paying=false;document.querySelectorAll('#ab [data-plan],#portal').forEach(b=>b.disabled=false);m.textContent='Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant ou écrivez-nous à '+CP.CONTACT+'.';return}
   location.href=data.url}
 
 /* ---------- événements ---------- */
@@ -227,7 +246,7 @@ $('#ls').addEventListener('click',async e=>{const o=e.target.dataset.open,r=e.ta
     const{error}=await sb.from('documents').delete().eq('id',r);
     if(error){toast(d.signed_at?'Un document signé ne peut pas être supprimé.':'Une facture émise ne peut pas être supprimée.',true);return}
     ctx.docs=ctx.docs.filter(x=>x.id!==r);Object.keys(ctx.rows).forEach(k=>{if(ctx.rows[k]&&ctx.rows[k].id===r)ctx.rows[k]=null});list()}});
-$('#ab').addEventListener('click',e=>{const p=e.target.dataset.plan;if(p)pay('create-checkout',{plan:p});if(e.target.id==='portal')pay('customer-portal',{})});
+$('#ab').addEventListener('click',e=>{if(e.target.id==='tyGo'){ctx.justPaid=null;show('devis');return}const p=e.target.dataset.plan;if(p)pay('create-checkout',{plan:p});if(e.target.id==='portal')pay('customer-portal',{})});
 $('#lg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,360/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ctx.logo=c.toDataURL('image/png');saveProfileSoon();draw()};im.src=r.result};r.readAsDataURL(f)};
 $('#out').onclick=async()=>{await sb.auth.signOut();location.replace('../connexion.html')};
 
@@ -317,13 +336,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')md.hidden=true});
   $('#load').hidden=true;$('#main').hidden=false;
   banners();
   const qp=new URLSearchParams(location.search).get('abonnement');
-  if(qp||location.hash==='#abonnement'){history.replaceState(null,'',location.pathname);show('abo');
-    if(qp==='ok'){toast('Merci ! Votre abonnement est enregistré.');
-      for(let i=0;i<10&&!(ctx.sub&&ctx.sub.stripe_subscription_id);i++){await new Promise(r=>setTimeout(r,2000));try{await loadAll()}catch(e){}}
+  if(qp||location.hash==='#abonnement'){
+    if(qp==='ok'){ctx.justPaid=new URLSearchParams(location.search).get('plan')||'mensuel';}
+    history.replaceState(null,'',location.pathname);show('abo');
+    if(qp==='ok'){
+      for(let i=0;i<15&&!(ctx.sub&&ctx.sub.stripe_subscription_id);i++){await new Promise(r=>setTimeout(r,1500));try{await loadAll()}catch(e){}}
       banners();if(ctx.tab==='abo')abo()}
     else if(qp==='annule')toast('Paiement annulé : rien ne vous a été prélevé.')}
   else show('devis');
 })();
+window.addEventListener('pageshow',e=>{if(e.persisted){ctx.paying=false;if(ctx.tab==='abo')abo()}});
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.replace('../connexion.html')});
 </script>
 <script src="../assets/support-pro.js" defer></script>
