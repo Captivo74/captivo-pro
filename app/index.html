@@ -183,16 +183,20 @@ function list(){
 function abo(){
   const s=ctx.sub||{};const end=s.trial_ends_at?new Date(new Date(s.trial_ends_at).getTime()-60000):null;
   const stTxt={essai:access()?'Essai gratuit (janvier 2027 offert)':'Essai terminé',actif:'Actif',impaye:'Paiement en échec',resilie:access()?'Résilié (actif jusqu’à la fin de la période payée)':'Résilié'}[s.status]||'—';
+  const subd=!!s.stripe_subscription_id&&s.status!=='resilie';const first=!!s.current_period_end&&!!s.trial_ends_at&&new Date(s.current_period_end).getTime()<=new Date(s.trial_ends_at).getTime()+3600e3;
   const mailto=`mailto:${CP.CONTACT}?subject=${encodeURIComponent('Demande de remboursement – '+(s.numero||''))}&body=${encodeURIComponent('Nom :\nPrénom :\nNuméro d’abonnement : '+(s.numero||'')+'\n\nMotif :\n')}`;
   $('#ab').innerHTML=`<div class="sub-card"><h3>Mon abonnement</h3>
   <div class="kv"><span>Numéro d’abonnement</span><b id="nu">${esc(s.numero||'—')}</b></div>
   <div class="kv"><span>Statut</span><b>${esc(stTxt)}</b></div>
   ${end&&s.status==='essai'?`<div class="kv"><span>Gratuit jusqu’au</span><b>${frD(end)}</b></div><div class="kv"><span>Premier paiement</span><b>1er février 2027</b></div>`:''}
-  ${s.current_period_end&&s.status!=='essai'?`<div class="kv"><span>${s.cancel_at_period_end?'Accès jusqu’au':'Prochain renouvellement'}</span><b>${frD(s.current_period_end)}</b></div>`:''}
+  ${subd?`<div class="kv"><span>Formule</span><b>${s.plan==='annuel'?'Annuelle · 85 € par an':'Mensuelle · 7,99 € par mois'}</b></div>`:''}
+  ${s.current_period_end&&s.status!=='essai'?`<div class="kv"><span>${s.cancel_at_period_end||s.status==='resilie'?'Accès jusqu’au':first?'Premier paiement':'Prochain renouvellement'}</span><b>${frD(s.current_period_end)}</b></div>`:''}
   </div>
-  <div class="sub-card"><h3>Choisir ma formule</h3><p class="note">Captivo Pro est offert jusqu’au 31 janvier 2027. Aucun paiement n’est demandé avant le 1er février 2027. Résiliable à tout moment.</p>
+  ${subd?`<div class="sub-card"><h3>Gérer mon abonnement</h3><p class="note">Changer de carte, voir vos factures, changer de formule ou résilier : tout se fait sur la page sécurisée Stripe.${first&&!s.cancel_at_period_end?' Aucun paiement avant le 1er février 2027.':''}</p>
+  <p style="margin-top:12px"><button class="btn" id="portal" type="button">Gérer ou résilier mon abonnement</button></p>`
+  :`<div class="sub-card"><h3>Choisir ma formule</h3><p class="note">Captivo Pro est offert jusqu’au 31 janvier 2027. Vous enregistrez votre carte maintenant, mais aucun paiement n’est demandé avant le 1er février 2027. Résiliable à tout moment.</p>
   <div class="plan2"><button class="btn" data-plan="mensuel" type="button">Mensuel · 7,99 € par mois</button><button class="btn" data-plan="annuel" type="button">Annuel · 85 € par an</button></div>
-  ${s.stripe_customer_id?'<p style="margin-top:12px"><button class="btn ghost" id="portal" type="button">Gérer ou résilier mon abonnement</button></p>':''}
+  ${s.stripe_customer_id?'<p style="margin-top:12px"><button class="btn ghost" id="portal" type="button">Voir mes factures</button></p>':''}`}
   <p class="note" id="payMsg" role="status" style="margin-top:10px"></p></div>
   <div class="sub-card"><h3>Remboursement et assistance</h3><p class="note">Un remboursement au prorata de la période restante est possible, uniquement par mail, avec votre nom, votre prénom et votre numéro d’abonnement.</p>
   <p><a class="btn ghost" href="${mailto}">Écrire pour un remboursement</a></p><p class="note">Assistance : lundi au vendredi, 8h–12h et 14h–20h · ${CP.CONTACT}</p></div>`;
@@ -200,7 +204,7 @@ function abo(){
 async function pay(fn,body){
   const m=$('#payMsg');m.textContent='Un instant…';
   const{data,error}=await sb.functions.invoke(fn,{body});
-  if(error||!data||!data.url){m.textContent='Le paiement n’est pas encore activé. Rien ne vous est demandé avant le 1er février 2027 : vous serez prévenu par mail à l’ouverture.';return}
+  if(error||!data||!data.url){m.textContent='Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant ou écrivez-nous à '+CP.CONTACT+'.';return}
   location.href=data.url}
 
 /* ---------- événements ---------- */
@@ -311,7 +315,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')md.hidden=true});
   ctx.user=data.session.user;$('#who').textContent=ctx.user.email;
   try{await loadAll()}catch(e){$('#load').textContent='Chargement impossible. Rechargez la page dans un instant.';return}
   $('#load').hidden=true;$('#main').hidden=false;
-  banners();show('devis');
+  banners();
+  const qp=new URLSearchParams(location.search).get('abonnement');
+  if(qp||location.hash==='#abonnement'){history.replaceState(null,'',location.pathname);show('abo');
+    if(qp==='ok'){toast('Merci ! Votre abonnement est enregistré.');
+      for(let i=0;i<10&&!(ctx.sub&&ctx.sub.stripe_subscription_id);i++){await new Promise(r=>setTimeout(r,2000));try{await loadAll()}catch(e){}}
+      banners();if(ctx.tab==='abo')abo()}
+    else if(qp==='annule')toast('Paiement annulé : rien ne vous a été prélevé.')}
+  else show('devis');
 })();
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.replace('../connexion.html')});
 </script>
