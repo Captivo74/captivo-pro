@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#080807">
+<title>Admin · Captivo Pro</title>
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/assets/admin-192.png">
+<link rel="apple-touch-icon" href="/assets/admin-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Admin Pro">
+<link rel="stylesheet" href="../assets/app.css?v=2">
+<style>
+.adm-login{max-width:420px;margin:40px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px}
+.adm-login h1{font:400 1.7rem Georgia,serif;margin:0 0 6px}.adm-login h1 em{color:var(--ac)}
+.adm-login p{color:var(--mut);margin:0 0 16px;font-size:.92rem}
+.adm-login .btn{width:100%;margin-top:14px}
+#lmsg{color:#ff8a80;min-height:1.2em;margin:10px 0 0;font-size:.9rem}
+.ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:4px 0 20px}
+.ov .stat b{font-size:2rem}
+.ov .stat span{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2{font:400 1.3rem Georgia,serif;margin:0 0 4px}.card h2 em{color:var(--ac)}
+.card .note{margin:0 0 14px}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl th{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td small{display:block;color:var(--mut)}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;border-radius:99px;padding:3px 10px;border:1px solid var(--line);white-space:nowrap}
+.pill.ok{color:#3ddc97;border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.1)}
+.pill.gold{color:var(--ac);border-color:rgba(214,182,120,.5);background:rgba(214,182,120,.08)}
+.pill.bad{color:#ff6b61;border-color:rgba(255,107,97,.45);background:rgba(255,107,97,.1)}
+.pill.mut{color:var(--mut)}
+.srch{max-width:320px;margin:0 0 12px}
+.pn-row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.pn-form{flex:999 1 380px;min-width:0}.pn-side{flex:1 1 280px;min-width:0}
+.pn-form textarea{width:100%;min-height:120px;resize:vertical;background:#0f0e0c;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;padding:10px 12px}
+.cnt{float:right;font-size:.78rem;color:var(--mut);font-weight:400}
+.phone{background:#0b0b0a;border:1px solid var(--line);border-radius:22px;padding:16px;max-width:320px}
+.phone .nt{background:#1c1a17;border-radius:14px;padding:12px;display:flex;gap:10px}
+.phone .nt img{width:34px;height:34px;border-radius:8px;flex:none}
+.phone .nt b{display:block;font-size:.92rem}.phone .nt span{display:block;font-size:.85rem;color:#cfc7b8;white-space:pre-wrap;word-break:break-word;max-height:7.5em;overflow:hidden}
+.phone small{display:block;color:var(--mut);font-size:.72rem;margin:0 0 8px}
+#pst{margin-top:10px;font-size:.9rem;min-height:1.2em}
+.hist li{list-style:none;padding:10px 0;border-top:1px solid var(--line)}.hist{padding:0;margin:0}
+.hist b{display:block}.hist small{color:var(--mut)}
+.inst{margin-left:8px}
+/* visites */
+.vz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:6px 0 22px}
+.vz-box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:rgba(214,182,120,.04)}
+.vz-box b{display:block;font:400 28px/1.1 Georgia,serif;color:var(--ink)}
+.vz-box span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+.vz-box small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.vz-h{font-size:.85rem;font-weight:600;margin:4px 0 10px}
+.vz-bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding:8px 2px 0;border-bottom:1px solid var(--line)}
+.vz-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.vz-bar i{display:block;width:100%;max-width:34px;background:linear-gradient(180deg,var(--ac),#9c8150);border-radius:4px 4px 0 0;min-height:2px}
+.vz-bar em{font-style:normal;font-size:11px;color:#cfc7b8;margin-bottom:4px}
+.vz-days{display:flex;gap:6px;padding:6px 2px 0}.vz-days span{flex:1;text-align:center;font-size:10.5px;color:var(--mut);min-width:0;overflow:hidden}
+.vz-pages{list-style:none;margin:0;padding:0}.vz-pages li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-top:1px solid var(--line);color:#cfc7b8;font-size:.9rem}
+.vz-pages li b{color:var(--ink)}
+.vz-note{color:var(--mut);font-size:.8rem;margin-top:16px}
+</style>
+</head><body>
+<div class="top"><div><a href="/admin/"><img class="logo-img" alt="Captivo Pro" src="../assets/logo.svg"></a><span class="who"><small id="who">Panel admin</small><button id="inst" class="inst" type="button" hidden>Installer l'appli</button><button id="out" type="button" hidden>Déconnexion</button></span></div></div>
+
+<section class="adm-login" id="login" hidden>
+<h1>Panel <em>admin</em></h1>
+<p>Connectez-vous avec votre compte Captivo Pro administrateur.</p>
+<form id="lf"><label for="le">Adresse mail</label><input id="le" type="email" autocomplete="username" required>
+<label for="lp">Mot de passe</label><input id="lp" type="password" autocomplete="current-password" required>
+<button class="btn" type="submit">Se connecter</button><p id="lmsg" role="alert"></p></form>
+</section>
+
+<main class="wrap" id="main" hidden>
+<div class="title">
+<div><h1>Panel <em>admin</em></h1><p>Captivo Pro : inscrits, visites et notifications.</p></div>
+<div class="tabs" role="tablist" aria-label="Rubriques">
+<button role="tab" data-t="ov" aria-selected="true">Vue d'ensemble</button>
+<button role="tab" data-t="mb" aria-selected="false">Inscrits</button>
+<button role="tab" data-t="pn" aria-selected="false">Notifications</button>
+<button role="tab" data-t="vz" aria-selected="false">Visites</button>
+</div></div>
+
+<section data-s="ov">
+<div class="ov" id="ovs"></div>
+<div class="card"><h2>Derniers <em>inscrits</em></h2><p class="note">Les 5 comptes les plus récents.</p><div class="tbl-wrap"><table class="tbl" id="last"></table></div></div>
+</section>
+
+<section data-s="mb" hidden>
+<div class="card"><h2>Tous les <em>inscrits</em></h2><p class="note" id="mbn"></p>
+<input class="srch" id="q" type="search" placeholder="Rechercher un nom, un mail, une ville…" aria-label="Rechercher">
+<div class="tbl-wrap"><table class="tbl" id="mbt"></table></div></div>
+</section>
+
+<section data-s="pn" hidden>
+<div class="card"><h2>Notifications sur <em>téléphone</em></h2>
+<p class="note">Le message arrive sur l'écran des abonnés qui ont activé les notifications dans « Mon espace ». <b id="pdev">…</b></p>
+<div class="pn-row"><div class="pn-form">
+<label for="pt">Titre <span class="cnt" id="ptc">0 / 100</span></label><input id="pt" maxlength="100" placeholder="Ex. Nouveauté : la signature du photographe">
+<label for="pb">Message <span class="cnt" id="pbc">0 / 1500</span></label><textarea id="pb" maxlength="1500" placeholder="Votre message…"></textarea>
+<label for="pu">Lien à l'ouverture</label><input id="pu" value="https://captivo-pro.fr/app/">
+<label class="chk-inline" style="margin-top:12px"><input type="checkbox" id="ptest"> Test : envoyer seulement sur mes appareils</label>
+<div style="margin-top:14px"><button class="btn" id="psend" type="button">Envoyer la notification</button></div>
+<p id="pst" role="status"></p>
+</div>
+<div class="pn-side"><div class="phone"><small>Aperçu</small><div class="nt"><img src="../assets/icon-192.png" alt=""><div><b id="pvt">Titre de la notification</b><span id="pvb">Votre message apparaîtra ici.</span></div></div></div></div>
+</div></div>
+<div class="card"><h2>Historique</h2><ul class="hist" id="ph"></ul></div>
+</section>
+
+<section data-s="vz" hidden>
+<div class="card"><h2>Visites de <em>captivo-pro.fr</em></h2><p class="note">Combien de personnes viennent sur le site, jour par jour.</p><div id="vz">Chargement…</div></div>
+</section>
+</main>
+<div id="load" class="empty" style="margin:40px 20px">Chargement…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/config.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('fr-FR');
+const dFR=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Paris'}):'—';
+const dtFR=d=>d?new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}):'—';
+let M=[],loaded={};
+
+function statut(m){const n=Date.now();
+  if(!m.statut)return'<span class="pill mut">Sans abonnement</span>';
+  if(m.statut==='essai')return n<new Date(m.essai_fin).getTime()?'<span class="pill gold">Période offerte</span>':'<span class="pill bad">Essai terminé</span>';
+  if(m.statut==='actif')return'<span class="pill ok">Abonné'+(m.plan?' · '+esc(m.plan):'')+'</span>';
+  if(m.statut==='impaye')return'<span class="pill bad">Paiement en échec</span>';
+  if(m.statut==='resilie')return'<span class="pill mut">Résilié</span>';
+  return'<span class="pill mut">'+esc(m.statut)+'</span>'}
+function rows(list){return'<thead><tr><th>Inscrit</th><th>Statut</th><th>Inscription</th><th>Dernière connexion</th><th>Docs</th><th>Notif.</th></tr></thead><tbody>'+
+  (list.length?list.map(m=>`<tr><td><b>${esc(m.nom||'—')}</b><small>${esc(m.email)}${m.ville?' · '+esc(m.ville):''}</small></td><td>${statut(m)}</td><td>${dFR(m.inscrit)}</td><td>${dtFR(m.derniere_connexion)}</td><td>${fmt(m.documents)}</td><td>${m.push?'✓':'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="note">Aucun inscrit pour le moment.</td></tr>')+'</tbody>'}
+
+async function loadMembers(){
+  const{data,error}=await sb.rpc('admin_members');if(error){$('#mbn').textContent='Impossible de charger les inscrits.';return}
+  M=data||[];const n=Date.now(),wk=n-7*864e5;
+  const subs=M.filter(m=>m.statut==='actif').length,trial=M.filter(m=>m.statut==='essai'&&n<new Date(m.essai_fin).getTime()).length,nw=M.filter(m=>new Date(m.inscrit).getTime()>wk).length,push=M.filter(m=>m.push).length;
+  window.__ov=Object.assign(window.__ov||{},{tot:M.length,nw,subs,trial,push});drawOv();
+  $('#last').innerHTML=rows(M.slice(0,5));drawMembers();
+}
+function drawMembers(){const q=($('#q').value||'').toLowerCase().trim();
+  const l=q?M.filter(m=>[m.nom,m.email,m.ville].some(x=>(x||'').toLowerCase().includes(q))):M;
+  $('#mbn').textContent=fmt(M.length)+' compte'+(M.length>1?'s':'')+(q?' · '+fmt(l.length)+' résultat'+(l.length>1?'s':''):'');
+  $('#mbt').innerHTML=rows(l)}
+function drawOv(){const o=window.__ov||{};
+  const c=(v,l,s)=>`<div class="stat"><b>${v==null?'…':fmt(v)}</b><span>${l}</span>${s?`<span style="font-size:.75rem">${s}</span>`:''}</div>`;
+  $('#ovs').innerHTML=c(o.tot,'Inscrits',o.nw!=null?'+'+fmt(o.nw)+' cette semaine':'')+c(o.trial,'En période offerte')+c(o.subs,'Abonnés payants')+c(o.push,'Avec notifications')+c(o.vToday,'Visites aujourd\'hui',o.v7!=null?fmt(o.v7)+' sur 7 jours':'')}
+
+/* ---------- visites ---------- */
+function renderVz(s){const days=[],map={};(s.days||[]).forEach(d=>map[d.d]=d);
+  for(let i=13;i>=0;i--){const dt=new Date(Date.now()-i*864e5),k=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris'}).format(dt);
+    days.push({n:(map[k]||{}).u||0,l:new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',day:'numeric',month:'numeric'}).format(dt)})}
+  const mx=Math.max(1,...days.map(d=>d.n));
+  return`<div class="vz-grid"><div class="vz-box"><b>${fmt(s.today_uniq)}</b><span>Visites aujourd'hui</span><small>${fmt(s.today)} pages vues</small></div><div class="vz-box"><b>${fmt(s.d7_uniq)}</b><span>7 derniers jours</span><small>${fmt(s.d7)} pages vues</small></div><div class="vz-box"><b>${fmt(s.d30_uniq)}</b><span>30 derniers jours</span><small>${fmt(s.d30)} pages vues</small></div><div class="vz-box"><b>${fmt(s.total_uniq)}</b><span>Depuis le début</span><small>${fmt(s.total)} pages vues</small></div></div>
+  <div class="vz-h">Visites par jour (14 derniers jours)</div><div class="vz-bars">${days.map(d=>`<div class="vz-bar" title="${d.l} : ${d.n} visite(s)"><em>${d.n||''}</em><i style="height:${Math.round(d.n/mx*100)}%"></i></div>`).join('')}</div><div class="vz-days">${days.map(d=>`<span>${d.l}</span>`).join('')}</div>
+  <div class="vz-h" style="margin-top:22px">Pages les plus vues (30 jours)</div><ul class="vz-pages">${(s.pages||[]).length?s.pages.map(p=>`<li><span>${esc(p.p==='/'?'Accueil':p.p.replace(/^\//,''))}</span><b>${fmt(p.n)}</b></li>`).join(''):'<li><span>Pas encore de visite enregistrée.</span></li>'}</ul>
+  <p class="vz-note">Une visite = une personne qui ouvre le site (comptée une fois par onglet). Mesure anonyme, sans cookie ; les pages admin et les robots ne sont pas comptés.</p>`}
+async function loadVisits(){const{data,error}=await sb.rpc('visit_stats');if(error){$('#vz').textContent='Statistiques indisponibles.';return}
+  $('#vz').innerHTML=renderVz(data||{});window.__ov=Object.assign(window.__ov||{},{vToday:(data||{}).today_uniq,v7:(data||{}).d7_uniq});drawOv()}
+
+/* ---------- notifications ---------- */
+function pv(){const t=$('#pt').value.trim(),b=$('#pb').value.trim();$('#pvt').textContent=t||'Titre de la notification';$('#pvb').textContent=b||'Votre message apparaîtra ici.';
+  $('#ptc').textContent=$('#pt').value.length+' / 100';$('#pbc').textContent=$('#pb').value.length+' / 1500'}
+async function loadPush(){
+  const d=await sb.from('push_subscriptions').select('user_id,gone_at');const all=d.data||[],live=all.filter(x=>!x.gone_at);
+  const users=new Set(live.map(x=>x.user_id)).size;
+  $('#pdev').textContent=fmt(live.length)+' appareil'+(live.length>1?'s':'')+' actif'+(live.length>1?'s':'')+' ('+fmt(users)+' inscrit'+(users>1?'s':'')+').';
+  const h=await sb.from('push_campaigns').select('*').order('created_at',{ascending:false}).limit(20);
+  $('#ph').innerHTML=(h.data||[]).length?h.data.map(c=>`<li><b>${esc(c.title)}</b><small>${dtFR(c.created_at)} · ${fmt(c.sent)} envoyée${c.sent>1?'s':''}${c.failed?' · '+fmt(c.failed)+' non jointe'+(c.failed>1?'s':''):''}${c.is_test?' · test':''}</small></li>`).join(''):'<li class="note">Aucune notification envoyée pour le moment.</li>'}
+async function send(){
+  const title=$('#pt').value.trim(),body=$('#pb').value.trim(),url=$('#pu').value.trim()||'https://captivo-pro.fr/app/',test=$('#ptest').checked;
+  const st=$('#pst');if(!title||!body){st.style.color='#ff8a80';st.textContent='Indiquez un titre et un message.';return}
+  if(!test&&!confirm('Envoyer cette notification à tous les abonnés qui l\'ont activée ?'))return;
+  $('#psend').disabled=true;st.style.color='';st.textContent='Envoi en cours…';
+  const{data,error}=await sb.functions.invoke('send-push',{body:{title,body,url,test}});
+  $('#psend').disabled=false;
+  if(error||!data||data.error){st.style.color='#ff8a80';st.textContent='Envoi impossible : '+((data&&data.error)||'réessayez dans un instant.');return}
+  if(!data.total){st.style.color='#ff8a80';st.textContent=test?'Aucun appareil actif sur votre compte : activez les notifications dans « Mon espace ».':'Aucun appareil n\'a encore activé les notifications.';}
+  else{st.style.color=data.sent?'#3ddc97':'#ff8a80';st.textContent=(test?'Test envoyé : ':'Notification envoyée : ')+fmt(data.sent)+' appareil'+(data.sent>1?'s':'')+' joint'+(data.sent>1?'s':'')+(data.gone?' · '+fmt(data.gone)+' désabonné'+(data.gone>1?'s':''):'')+(data.failed?' · '+fmt(data.failed)+' échec'+(data.failed>1?'s':''):'')+'.'}
+  if(!test&&data.sent){$('#pt').value='';$('#pb').value='';pv()}
+  loadPush()}
+
+/* ---------- navigation ---------- */
+function show(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('section[data-s]').forEach(s=>s.hidden=s.dataset.s!==t);
+  if(t==='pn')loadPush();if(t==='vz')loadVisits();if(t==='mb')drawMembers()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('#q').oninput=drawMembers;$('#pt').oninput=pv;$('#pb').oninput=pv;$('#psend').onclick=send;
+
+/* ---------- connexion ---------- */
+async function start(){
+  const{data}=await sb.auth.getSession();$('#load').hidden=true;
+  if(!data.session){$('#login').hidden=false;$('#main').hidden=true;$('#out').hidden=true;return}
+  const{data:ok}=await sb.rpc('is_admin');
+  if(!ok){$('#login').hidden=false;$('#main').hidden=true;$('#lmsg').textContent='Ce compte n\'a pas accès au panel admin.';$('#out').hidden=false;return}
+  $('#login').hidden=true;$('#main').hidden=false;$('#out').hidden=false;$('#who').textContent=data.session.user.email;
+  drawOv();loadMembers();loadVisits();pv()}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lmsg').textContent='';
+  const{error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});
+  if(error){$('#lmsg').textContent=/Invalid/i.test(error.message)?'Adresse mail ou mot de passe incorrect.':'Connexion impossible, réessayez.';return}
+  start()};
+$('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+start();
+
+/* ---------- appli installable ---------- */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true};
+})();
+</script>
+</body></html>

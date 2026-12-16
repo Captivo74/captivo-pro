@@ -9,6 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
 <link rel="stylesheet" href="../assets/app.css">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Captivo Pro">
 </head>
 <body>
 <div class="top"><div><a href="../index.html"><img class="logo-img" alt="Captivo Pro" src="../assets/logo.svg"></a><span class="who"><small id="who"></small><button id="out" type="button">Déconnexion</button></span></div></div>
@@ -314,5 +315,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')md.hidden=true});
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.replace('../connexion.html')});
 </script>
 <script src="../assets/support-pro.js" defer></script>
+<script src="../assets/pwa-pro.js" defer></script>
+<script src="../assets/push-pro.js" defer></script>
+<script src="../assets/visites-pro.js" defer></script>
 </body>
 </html>

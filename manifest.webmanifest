@@ -1,0 +1,17 @@
+{
+  "id": "/app/",
+  "name": "Captivo Pro",
+  "short_name": "Captivo Pro",
+  "description": "Devis, contrats et factures pour photographes, signés en quelques secondes.",
+  "lang": "fr",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080807",
+  "theme_color": "#080807",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

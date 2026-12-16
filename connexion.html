@@ -27,6 +27,7 @@ body{min-height:100vh;display:flex;flex-direction:column}
 .back a{color:var(--mut)}
 [hidden]{display:none!important}
 </style>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Captivo Pro">
 </head>
 <body>
 <main class="box">
@@ -127,5 +128,7 @@ forms.reset.onsubmit=async e=>{e.preventDefault();const pw=$('#rPwd').value;
  if(error)say('reset',trad(error.message));else{say('reset','Mot de passe modifié. Redirection…',true);setTimeout(()=>location.replace(APP),900)}};
 </script>
 <script src="assets/support-pro.js" defer></script>
+<script src="assets/pwa-pro.js" defer></script>
+<script src="assets/visites-pro.js" defer></script>
 </body>
 </html>
