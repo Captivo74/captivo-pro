@@ -118,7 +118,7 @@ function banners(){
   const s=ctx.sub;let h='';
   if(s&&s.status==='essai'){
     const end=new Date(new Date(s.trial_ends_at).getTime()-60000);
-    h=access()?`<div class="banner"><b>Offre des fêtes : janvier 2027 offert.</b> Tout est gratuit jusqu’au ${frD(end)}. L’abonnement payant démarre le 1er février 2027 (7,99 € par mois ou 85 € par an). <a href="#" id="goAbo" style="color:var(--ac)">Voir mon abonnement</a></div>`
+    h=access()?`<div class="banner"><b>Offre des fêtes : janvier 2027 offert.</b> Tout est gratuit jusqu’au ${frD(end)}. Sans abonnement, l’accès sera coupé le 1er février 2027 : abonnez-vous dès maintenant, sans engagement, rien n’est prélevé avant le 1er février (7,99 € par mois ou 85 € par an). <a href="#" id="goAbo" style="color:var(--ac)">Voir mon abonnement</a></div>`
       :`<div class="banner bad"><b>Votre période gratuite est terminée.</b> Choisissez une formule pour continuer à créer et signer des documents. Vos documents restent consultables.<br><button class="btn" id="goAbo2" type="button">Choisir une formule</button></div>`;
   }else if(s&&!access()){h=`<div class="banner bad"><b>Votre accès est suspendu.</b> Rendez-vous dans « Abonnement » pour régulariser. Vos documents restent consultables.<br><button class="btn" id="goAbo2" type="button">Voir mon abonnement</button></div>`}
   $('#bn').innerHTML=h;
@@ -205,13 +205,13 @@ function abo(){
   $('#ab').innerHTML=thanks+`<div class="sub-card"><h3>Mon abonnement</h3>
   <div class="kv"><span>Numéro d’abonnement</span><b id="nu">${esc(s.numero||'—')}</b></div>
   <div class="kv"><span>Statut</span><b>${esc(stTxt)}</b></div>
-  ${end&&s.status==='essai'?`<div class="kv"><span>Gratuit jusqu’au</span><b>${frD(end)}</b></div><div class="kv"><span>Premier paiement</span><b>1er février 2027</b></div>`:''}
+  ${end&&s.status==='essai'?`<div class="kv"><span>Gratuit jusqu’au</span><b>${frD(end)}</b></div><div class="kv"><span>Sans abonnement</span><b>Accès coupé le 1er février 2027</b></div>`:''}
   ${subd?`<div class="kv"><span>Formule</span><b>${s.plan==='annuel'?'Annuelle · 85 € par an':'Mensuelle · 7,99 € par mois'}</b></div>`:''}
   ${s.current_period_end&&s.status!=='essai'?`<div class="kv"><span>${s.cancel_at_period_end||s.status==='resilie'?'Accès jusqu’au':first?'Premier paiement':'Prochain renouvellement'}</span><b>${frD(s.current_period_end)}</b></div>`:''}
   </div>
   ${subd?`<div class="sub-card"><h3>Gérer mon abonnement</h3><p class="note">Changer de carte, voir vos factures, changer de formule ou résilier : tout se fait sur la page sécurisée Stripe.${first&&!s.cancel_at_period_end?' Aucun paiement avant le 1er février 2027.':''}</p>
   <p style="margin-top:12px"><button class="btn" id="portal" type="button">Gérer ou résilier mon abonnement</button></p>`
-  :`<div class="sub-card"><h3>Choisir ma formule</h3><p class="note">Captivo Pro est offert jusqu’au 31 janvier 2027. Vous enregistrez votre carte maintenant, mais aucun paiement n’est demandé avant le 1er février 2027. Résiliable à tout moment.</p>
+  :`<div class="sub-card"><h3>Choisir ma formule</h3><p class="note">Sans abonnement, vous ne pourrez plus créer ni faire signer de documents à partir du 1er février 2027 (vos documents restent consultables). Abonnez-vous dès maintenant : sans engagement, résiliable à tout moment, et rien n’est prélevé avant le 1er février 2027.</p>
   <div class="plan2"><button class="btn" data-plan="mensuel" type="button">Mensuel · 7,99 € par mois</button><button class="btn" data-plan="annuel" type="button">Annuel · 85 € par an</button></div>
   ${s.stripe_customer_id?'<p style="margin-top:12px"><button class="btn ghost" id="portal" type="button">Voir mes factures</button></p>':''}`}
   <p class="note" id="payMsg" role="status" style="margin-top:10px"></p></div>
