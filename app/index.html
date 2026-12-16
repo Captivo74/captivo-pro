@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mon espace · Captivo Pro</title>
+<meta name="theme-color" content="#080807">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+<div class="top"><div><a href="../index.html"><img class="logo-img" alt="Captivo Pro" src="../assets/logo.svg"></a><span class="who"><small id="who"></small><button id="out" type="button">Déconnexion</button></span></div></div>
+<main class="wrap" id="main" hidden>
+<div id="bn"></div>
+<div class="title">
+<div><h1>Un seul geste, trois <em>documents</em></h1><p>Remplissez une fois : devis, contrat et facture se mettent à jour ensemble.</p></div>
+<div class="tabs" role="tablist" aria-label="Rubriques">
+<button role="tab" data-t="devis" aria-selected="true">Devis</button>
+<button role="tab" data-t="contrat" aria-selected="false">Contrat</button>
+<button role="tab" data-t="facture" aria-selected="false">Facture</button>
+<button role="tab" data-t="liste" aria-selected="false">Documents</button>
+<button role="tab" data-t="abo" aria-selected="false">Abonnement</button>
+</div>
+</div>
+<div class="grid" id="gr">
+<form id="f" onsubmit="return false">
+<fieldset id="fsPh"><legend>Vous</legend>
+<label for="ph.nom">Nom ou nom commercial</label><input id="ph.nom" data-k="ph.nom" autocomplete="organization">
+<div class="row2"><div><label for="ph.siret">SIRET</label><input id="ph.siret" data-k="ph.siret" inputmode="numeric"></div><div><label for="ph.ville">Ville</label><input id="ph.ville" data-k="ph.ville"></div></div>
+<label for="ph.iban">IBAN (pour le paiement)</label><input id="ph.iban" data-k="ph.iban" autocomplete="off">
+<label for="lg">Votre logo (facultatif)</label><input id="lg" type="file" accept="image/*">
+</fieldset>
+<div id="fsDoc">
+<fieldset><legend>Votre client</legend>
+<label for="cl.nom">Nom</label><input id="cl.nom" data-k="cl.nom">
+<label for="cl.adr">Adresse</label><input id="cl.adr" data-k="cl.adr">
+</fieldset>
+<fieldset><legend>La séance</legend>
+<div class="row2"><div><label for="seance">Type</label><select id="seance" data-k="seance"><option>Mariage</option><option>Portrait</option><option>Entreprise</option><option>Événement</option></select></div><div><label for="date">Date</label><input id="date" type="date" data-k="date"></div></div>
+<label for="lieu">Lieu</label><input id="lieu" data-k="lieu">
+</fieldset>
+<fieldset><legend>Prestations</legend>
+<div id="lns"></div>
+<button type="button" class="add" id="add">Ajouter une ligne</button>
+</fieldset>
+<fieldset><legend>Conditions</legend>
+<label for="tva">Régime de TVA</label><select id="tva" data-k="tva"><option value="micro">Micro-entreprise (sans TVA)</option><option value="20">TVA 20 %</option></select>
+<div class="row2"><div><label for="ac">Acompte (%)</label><input id="ac" type="number" min="0" max="100" data-k="ac"></div><div><label for="delai">Livraison (semaines)</label><input id="delai" type="number" min="1" data-k="delai"></div></div>
+<div class="row2"><div><label for="usage">Usage des photos</label><select id="usage" data-k="usage"><option>Personnel et familial</option><option>Commercial</option></select></div><div><label for="duree">Durée de cession (ans)</label><input id="duree" type="number" min="1" data-k="duree"></div></div>
+</fieldset>
+<fieldset id="fsOffre" hidden><legend>Publication des photos</legend>
+<p class="note" style="margin:0 0 6px">Cochez les lieux que vous proposez. Le client devra répondre à chacun avant de signer. Un lieu décoché est considéré comme non autorisé.</p>
+<div id="offre"></div>
+</fieldset>
+</div>
+</form>
+<div>
+<div id="lockbn"></div>
+<div class="stage"><div class="paper-wrap"><article class="paper" id="doc" aria-live="polite"></article></div></div>
+<div class="actions"><button class="btn" id="sgn">Faire signer le client</button><button class="btn ghost" id="lnk">Envoyer un lien de signature</button><button class="btn ghost" id="sv">Enregistrer</button><button class="btn ghost" id="pr">Télécharger en PDF</button></div>
+<p class="note" id="hint" style="margin-top:8px">Les textes juridiques sont des modèles : faites-les valider avant usage.</p>
+</div>
+</div>
+<section id="ls" hidden><div id="stats" class="stats"></div><div id="items"></div></section>
+<section id="ab" hidden></section>
+</main>
+<div id="load" class="empty" style="margin:40px 20px">Chargement…</div>
+
+<div class="modal" id="m" hidden role="dialog" aria-modal="true" aria-label="Signature du client"><div class="mbox" id="mbody">
+<h2>Signature du client</h2>
+<label for="mnm">Nom et prénom du signataire</label><input id="mnm" autocomplete="off">
+<div id="mq" hidden></div>
+<p style="margin-top:12px">Le client signe avec son doigt dans le cadre blanc.</p>
+<canvas id="cv" aria-label="Zone de signature"></canvas>
+<label class="chk"><input type="checkbox" id="mck"> Lu et approuvé</label>
+<p id="mmsg" role="alert"></p>
+<div class="mrow"><button type="button" class="btn ghost" id="mclr">Effacer</button><button type="button" class="btn ghost" id="mcan">Annuler</button><button type="button" class="btn" id="mok">Valider la signature</button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/render.js"></script>
+<script>
+const {esc,eur,num,DIFF,renderDoc,totals}=CPR;
+const $=s=>document.querySelector(s);
+const get=(o,p)=>p.split('.').reduce((a,k)=>a[k],o);
+const set=(o,p,v)=>{const a=p.split('.');const l=a.pop();a.reduce((x,k)=>x[k],o)[l]=v};
+const frDT=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Paris'});
+const frD=d=>new Date(d).toLocaleDateString('fr-FR',{dateStyle:'long',timeZone:'Europe/Paris'});
+const TYPES={devis:'Devis',contrat:'Contrat',facture:'Facture'};
+const DOCKEYS=['ph','cl','seance','date','lieu','lignes','ac','delai','tva','usage','duree','offre','diffusion'];
+const ctx={user:null,profile:null,sub:null,docs:[],rows:{devis:null,contrat:null,facture:null},logo:null,tab:'devis'};
+const S={type:'devis',ph:{nom:'',siret:'',ville:'',iban:''},cl:{nom:'',adr:''},seance:'Mariage',date:'',lieu:'',lignes:[{d:'',q:1,p:0}],ac:30,delai:6,tva:'micro',usage:'Personnel et familial',duree:10,offre:{book:true,reseaux:true,site:true,pub:true,ailleurs:true},diffusion:{}};
+
+/* ---------- accès (même règle que la base) ---------- */
+function access(){const s=ctx.sub;if(!s)return false;const n=Date.now();
+  if(s.status==='essai')return n<new Date(s.trial_ends_at).getTime();
+  if(s.status==='actif')return true;
+  if(s.status==='resilie')return !!s.current_period_end&&n<new Date(s.current_period_end).getTime();
+  return false}
+function toast(t,bad){const b=document.createElement('div');b.className='banner'+(bad?' bad':'');b.setAttribute('role',bad?'alert':'status');b.textContent=t;$('#bn').prepend(b);setTimeout(()=>b.remove(),bad?9000:4500)}
+function banners(){
+  const s=ctx.sub;let h='';
+  if(s&&s.status==='essai'){
+    const end=new Date(new Date(s.trial_ends_at).getTime()-60000);
+    h=access()?`<div class="banner"><b>Offre des fêtes : janvier 2027 offert.</b> Tout est gratuit jusqu’au ${frD(end)}. L’abonnement payant démarre le 1er février 2027 (7,99 € par mois ou 85 € par an). <a href="#" id="goAbo" style="color:var(--ac)">Voir mon abonnement</a></div>`
+      :`<div class="banner bad"><b>Votre période gratuite est terminée.</b> Choisissez une formule pour continuer à créer et signer des documents. Vos documents restent consultables.<br><button class="btn" id="goAbo2" type="button">Choisir une formule</button></div>`;
+  }else if(s&&!access()){h=`<div class="banner bad"><b>Votre accès est suspendu.</b> Rendez-vous dans « Abonnement » pour régulariser. Vos documents restent consultables.<br><button class="btn" id="goAbo2" type="button">Voir mon abonnement</button></div>`}
+  $('#bn').innerHTML=h;
+  const a=$('#goAbo'),b=$('#goAbo2');if(a)a.onclick=e=>{e.preventDefault();show('abo')};if(b)b.onclick=()=>show('abo');
+}
+
+/* ---------- données ---------- */
+const row=()=>ctx.rows[S.type];
+const locked=()=>!!(row()&&row().signed_at);
+function snap(){const o={};DOCKEYS.forEach(k=>o[k]=JSON.parse(JSON.stringify(S[k])));o.type=S.type;return o}
+function applyData(d){DOCKEYS.forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(JSON.stringify(d[k]))});if(!S.diffusion)S.diffusion={};if(!S.offre)S.offre={book:true,reseaux:true,site:true,pub:true,ailleurs:true}}
+function ttc(d){const t=totals({lignes:d.lignes||[],tva:d.tva});return t.total}
+async function loadAll(){
+  const u=ctx.user.id;
+  const [p,s,d]=await Promise.all([
+    sb.from('profiles').select('*').eq('id',u).maybeSingle(),
+    sb.from('subscriptions').select('*').eq('user_id',u).maybeSingle(),
+    sb.from('documents').select('*').order('updated_at',{ascending:false})]);
+  if(p.error||s.error||d.error)throw new Error('load');
+  ctx.profile=p.data||{};ctx.sub=s.data;ctx.docs=d.data||[];ctx.logo=ctx.profile.logo||null;
+  S.ph={nom:ctx.profile.nom||'',siret:ctx.profile.siret||'',ville:ctx.profile.ville||'',iban:ctx.profile.iban||''};
+  S.tva=ctx.profile.tva||'micro';
+}
+let pt=null;
+function saveProfileSoon(){clearTimeout(pt);pt=setTimeout(async()=>{
+  const{error}=await sb.from('profiles').update({nom:S.ph.nom,siret:S.ph.siret,ville:S.ph.ville,iban:S.ph.iban,tva:S.tva,logo:ctx.logo}).eq('id',ctx.user.id);
+  if(error)toast('Vos informations n’ont pas pu être enregistrées.',true)},900)}
+async function saveDoc(){
+  if(!access()){toast('Votre accès est terminé : choisissez une formule dans « Abonnement ».',true);return null}
+  if(locked()){toast('Ce document est signé : il ne peut plus être modifié. Utilisez « Dupliquer ».',true);return null}
+  const payload={client_nom:S.cl.nom||'',total:Math.round(totals(S).total*100)/100,data:snap()};
+  let r=row(),res;
+  if(r)res=await sb.from('documents').update(payload).eq('id',r.id).select().single();
+  else res=await sb.from('documents').insert({type:S.type,status:'Brouillon',...payload}).select().single();
+  if(res.error){toast('Enregistrement impossible : '+(/signé/i.test(res.error.message)?'document déjà signé.':'réessayez dans un instant.'),true);return null}
+  ctx.rows[S.type]=res.data;const i=ctx.docs.findIndex(x=>x.id===res.data.id);if(i>=0)ctx.docs[i]=res.data;else ctx.docs.unshift(res.data);
+  draw();return res.data;
+}
+
+/* ---------- affichage ---------- */
+function lines(){$('#lns').innerHTML=S.lignes.map((l,i)=>`<div class="ln"><input aria-label="Description" data-i="${i}" data-f="d" value="${esc(l.d)}"><input aria-label="Quantité" type="number" min="0" data-i="${i}" data-f="q" value="${l.q}"><input aria-label="Prix en euros" type="number" min="0" data-i="${i}" data-f="p" value="${l.p}"><button type="button" aria-label="Supprimer la ligne" data-del="${i}">×</button></div>`).join('')}
+function offreUI(){$('#offre').innerHTML=DIFF.map(([k,l])=>`<label class="chk-inline"><input type="checkbox" data-offre="${k}"${S.offre[k]!==false?' checked':''}> ${esc(l)}</label>`).join('')}
+function fill(){document.querySelectorAll('[data-k]').forEach(e=>{e.value=get(S,e.dataset.k)})}
+function draw(){
+  const r=row();
+  const o={numero:r&&r.numero,logo:ctx.logo,date:r&&frD(r.created_at)};
+  if(r&&r.signature){o.sig=r.signature;o.signer=r.signer_name;o.sigDate=frDT(r.signed_at)}
+  $('#doc').innerHTML=renderDoc(S,o);
+  const fact=S.type==='facture',lk=locked();
+  $('#sgn').hidden=fact||lk;$('#lnk').hidden=fact||lk;$('#sv').hidden=lk;
+  $('#sgn').disabled=$('#lnk').disabled=$('#sv').disabled=!access();
+  $('#fsOffre').hidden=S.type!=='contrat';
+  $('#fsPh').disabled=false;$('#fsDoc').querySelectorAll('input,select,button').forEach(x=>x.disabled=lk);$('#fsDoc').style.opacity=lk?.55:1;
+  $('#lockbn').innerHTML=lk?`<div class="banner"><b>Document signé le ${frDT(r.signed_at)}.</b> Il ne peut plus être modifié.<br><button class="btn ghost" id="dup" type="button">Dupliquer en brouillon</button></div>`:'';
+  const d=$('#dup');if(d)d.onclick=dup;
+  $('#hint').textContent=fact?'Une facture émise ne pourra plus être supprimée.':'Pour signer à distance, envoyez le lien : le client ouvre la page, répond aux questions et signe depuis chez lui.';
+}
+function dup(){ctx.rows[S.type]=null;S.diffusion={};fill();lines();offreUI();draw();toast('Copie en brouillon créée. Enregistrez-la pour la conserver.')}
+function show(t){
+  ctx.tab=t;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
+  $('#gr').hidden=(t==='liste'||t==='abo');$('#ls').hidden=t!=='liste';$('#ab').hidden=t!=='abo';
+  if(t==='liste')list();else if(t==='abo')abo();else{S.type=t;fill();lines();offreUI();draw()}
+}
+const ST_U=['Brouillon','Envoyé','Payé'],ST_S=['Signé','Payé'];
+function list(){
+  const a=ctx.docs,sum=st=>a.filter(d=>d.status===st).reduce((t,d)=>t+Number(d.total||0),0);
+  $('#stats').innerHTML=`<div class="stat"><b>${a.length}</b><span>documents</span></div><div class="stat"><b>${eur(sum('Signé'))}</b><span>signés, à encaisser</span></div><div class="stat"><b>${eur(sum('Payé'))}</b><span>payés</span></div>`;
+  $('#items').innerHTML=a.length?a.map(d=>{const L=d.signed_at?ST_S:ST_U;return`<div class="it"><div><b>${esc(d.client_nom||'Sans nom')}</b><br><small>${TYPES[d.type]} ${esc(d.numero||'')}, ${eur(Number(d.total))}${d.signed_at?' · signé le '+frD(d.signed_at):''}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><select aria-label="Statut" data-st="${d.id}"${access()?'':' disabled'}>${L.map(x=>`<option${x===d.status?' selected':''}>${x}</option>`).join('')}</select><button data-open="${d.id}">Ouvrir</button><button data-rm="${d.id}">Supprimer</button></div></div>`}).join(''):'<div class="empty">Aucun document pour le moment. Remplissez un devis puis cliquez sur « Enregistrer ».</div>';
+}
+function abo(){
+  const s=ctx.sub||{};const end=s.trial_ends_at?new Date(new Date(s.trial_ends_at).getTime()-60000):null;
+  const stTxt={essai:access()?'Essai gratuit (janvier 2027 offert)':'Essai terminé',actif:'Actif',impaye:'Paiement en échec',resilie:access()?'Résilié (actif jusqu’à la fin de la période payée)':'Résilié'}[s.status]||'—';
+  const mailto=`mailto:${CP.CONTACT}?subject=${encodeURIComponent('Demande de remboursement – '+(s.numero||''))}&body=${encodeURIComponent('Nom :\nPrénom :\nNuméro d’abonnement : '+(s.numero||'')+'\n\nMotif :\n')}`;
+  $('#ab').innerHTML=`<div class="sub-card"><h3>Mon abonnement</h3>
+  <div class="kv"><span>Numéro d’abonnement</span><b id="nu">${esc(s.numero||'—')}</b></div>
+  <div class="kv"><span>Statut</span><b>${esc(stTxt)}</b></div>
+  ${end&&s.status==='essai'?`<div class="kv"><span>Gratuit jusqu’au</span><b>${frD(end)}</b></div><div class="kv"><span>Premier paiement</span><b>1er février 2027</b></div>`:''}
+  ${s.current_period_end&&s.status!=='essai'?`<div class="kv"><span>${s.cancel_at_period_end?'Accès jusqu’au':'Prochain renouvellement'}</span><b>${frD(s.current_period_end)}</b></div>`:''}
+  </div>
+  <div class="sub-card"><h3>Choisir ma formule</h3><p class="note">Captivo Pro est offert jusqu’au 31 janvier 2027. Aucun paiement n’est demandé avant le 1er février 2027. Résiliable à tout moment.</p>
+  <div class="plan2"><button class="btn" data-plan="mensuel" type="button">Mensuel · 7,99 € par mois</button><button class="btn" data-plan="annuel" type="button">Annuel · 85 € par an</button></div>
+  ${s.stripe_customer_id?'<p style="margin-top:12px"><button class="btn ghost" id="portal" type="button">Gérer ou résilier mon abonnement</button></p>':''}
+  <p class="note" id="payMsg" role="status" style="margin-top:10px"></p></div>
+  <div class="sub-card"><h3>Remboursement et assistance</h3><p class="note">Un remboursement au prorata de la période restante est possible, uniquement par mail, avec votre nom, votre prénom et votre numéro d’abonnement.</p>
+  <p><a class="btn ghost" href="${mailto}">Écrire pour un remboursement</a></p><p class="note">Assistance : lundi au vendredi, 8h–12h et 14h–20h · ${CP.CONTACT}</p></div>`;
+}
+async function pay(fn,body){
+  const m=$('#payMsg');m.textContent='Un instant…';
+  const{data,error}=await sb.functions.invoke(fn,{body});
+  if(error||!data||!data.url){m.textContent='Le paiement n’est pas encore activé. Rien ne vous est demandé avant le 1er février 2027 : vous serez prévenu par mail à l’ouverture.';return}
+  location.href=data.url}
+
+/* ---------- événements ---------- */
+$('#f').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.k){set(S,t.dataset.k,t.type==='number'?num(t.value):t.value);if(t.dataset.k.startsWith('ph.')||t.dataset.k==='tva')saveProfileSoon()}
+  else if(t.dataset.i){const l=S.lignes[t.dataset.i];l[t.dataset.f]=t.dataset.f==='d'?t.value:num(t.value)}
+  else if(t.dataset.offre){S.offre[t.dataset.offre]=t.checked}
+  draw()});
+$('#f').addEventListener('click',e=>{if(e.target.dataset.del!==undefined){S.lignes.splice(e.target.dataset.del,1);if(!S.lignes.length)S.lignes.push({d:'',q:1,p:0});lines();draw()}});
+$('#add').onclick=()=>{S.lignes.push({d:'',q:1,p:0});lines();draw()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('#sv').onclick=async()=>{const r=await saveDoc();if(r)toast('Document enregistré, n° '+r.numero+'.')};
+$('#pr').onclick=()=>{try{window.print()}catch(e){}};
+$('#ls').addEventListener('change',async e=>{const id=e.target.dataset.st;if(!id)return;
+  const{data,error}=await sb.from('documents').update({status:e.target.value}).eq('id',id).select().single();
+  if(error)toast('Statut non modifié.',true);else{const i=ctx.docs.findIndex(x=>x.id===id);ctx.docs[i]=data}list()});
+$('#ls').addEventListener('click',async e=>{const o=e.target.dataset.open,r=e.target.dataset.rm;
+  if(o){const d=ctx.docs.find(x=>x.id===o);S.type=d.type;ctx.rows[d.type]=d;applyData(d.data);S.type=d.type;show(d.type)}
+  if(r){const d=ctx.docs.find(x=>x.id===r);if(!confirm('Supprimer ce document ?'))return;
+    const{error}=await sb.from('documents').delete().eq('id',r);
+    if(error){toast(d.signed_at?'Un document signé ne peut pas être supprimé.':'Une facture émise ne peut pas être supprimée.',true);return}
+    ctx.docs=ctx.docs.filter(x=>x.id!==r);Object.keys(ctx.rows).forEach(k=>{if(ctx.rows[k]&&ctx.rows[k].id===r)ctx.rows[k]=null});list()}});
+$('#ab').addEventListener('click',e=>{const p=e.target.dataset.plan;if(p)pay('create-checkout',{plan:p});if(e.target.id==='portal')pay('customer-portal',{})});
+$('#lg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,360/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ctx.logo=c.toDataURL('image/png');saveProfileSoon();draw()};im.src=r.result};r.readAsDataURL(f)};
+$('#out').onclick=async()=>{await sb.auth.signOut();location.replace('../connexion.html')};
+
+/* ---------- lien de signature à distance ---------- */
+$('#lnk').onclick=async()=>{
+  const r=await saveDoc();if(!r)return;
+  const{data:tok,error}=await sb.rpc('create_sign_link',{doc:r.id});
+  if(error){toast('Lien impossible à créer : '+(/signé/i.test(error.message)?'document déjà signé.':'réessayez.'),true);return}
+  const url=new URL('../signer.html?t='+tok,location.href).href;
+  const txt=`Bonjour, voici le lien pour lire et signer ${S.type==='contrat'?'le contrat':'le devis'} : ${url}`;
+  try{if(navigator.share){await navigator.share({title:'Document à signer',text:txt});toast('Lien partagé. Valable 14 jours, un seul usage.');return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Lien copié. Valable 14 jours, un seul usage : envoyez-le à votre client.')}
+  catch(e){prompt('Copiez ce lien et envoyez-le à votre client :',url)}
+};
+
+/* ---------- signature sur le téléphone du photographe ---------- */
+const md=$('#m'),cv=$('#cv');let cx,dr=false,ink=false,mdiff={};
+function sizeCv(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx=cv.getContext('2d');cx.scale(d,d);cx.lineWidth=2.6;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#111';ink=false}
+const ptr=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);dr=true;ink=true;const[x,y]=ptr(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke()});
+cv.addEventListener('pointermove',e=>{if(!dr)return;const[x,y]=ptr(e);cx.lineTo(x,y);cx.stroke();cx.beginPath();cx.moveTo(x,y)});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{dr=false}));
+const msg=t=>{$('#mmsg').textContent=t};
+function mq(){
+  const box=$('#mq');if(S.type!=='contrat'){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;
+  box.innerHTML=`<h3 style="font:400 1.1rem Georgia,serif;color:var(--ac);margin:14px 0 4px">Publication des photos</h3><p style="margin:0 0 6px;color:var(--mut);font-size:.88rem">Le client répond à chaque question avant de signer.</p><div class="qrow"><button type="button" class="btn ghost" data-all="oui">J’autorise partout</button><button type="button" class="btn ghost" data-all="non">Aucune publication</button></div>`+
+  DIFF.filter(([k])=>S.offre[k]!==false).map(([k,l])=>`<div class="dq"><p>${esc(l)}</p><div class="opt"><label><input type="radio" name="q_${k}" value="oui"${mdiff[k]==='oui'?' checked':''}> J’autorise</label><label><input type="radio" name="q_${k}" value="non"${mdiff[k]==='non'?' checked':''}> Je n’autorise pas</label></div>${k==='ailleurs'?'<small>Attention : « partout ailleurs » autorise toute autre publication, sans limite de lieu.</small>':''}</div>`).join('');
+}
+$('#mq').addEventListener('change',e=>{if(e.target.name&&e.target.name.startsWith('q_'))mdiff[e.target.name.slice(2)]=e.target.value});
+$('#mq').addEventListener('click',e=>{const v=e.target.dataset.all;if(v){DIFF.forEach(([k])=>{mdiff[k]=S.offre[k]!==false?v:'non'});mq()}});
+$('#sgn').onclick=async()=>{
+  const r=await saveDoc();if(!r)return;
+  mdiff=Object.assign({},S.diffusion||{});$('#mnm').value=S.cl.nom||'';md.hidden=false;$('#mck').checked=false;msg('');mq();sizeCv()};
+$('#mclr').onclick=()=>{msg('');sizeCv()};
+$('#mcan').onclick=()=>{md.hidden=true};
+$('#mok').onclick=async()=>{
+  const nm=$('#mnm').value.trim();
+  if(nm.length<2){msg('Indiquez le nom du signataire.');return}
+  if(S.type==='contrat'&&DIFF.some(([k])=>S.offre[k]!==false&&!mdiff[k])){msg('Le client doit répondre à chaque question sur la publication des photos avant de signer.');return}
+  if(!ink){msg('Le client doit signer dans le cadre blanc.');return}
+  if(!$('#mck').checked){msg('Cochez « Lu et approuvé » pour continuer.');return}
+  const full={};if(S.type==='contrat')DIFF.forEach(([k])=>{full[k]=S.offre[k]!==false?mdiff[k]:'non'});
+  S.diffusion=S.type==='contrat'?full:S.diffusion;
+  $('#mok').disabled=true;
+  const{data,error}=await sb.from('documents').update({data:snap(),signature:cv.toDataURL('image/png'),signer_name:nm,signed_at:new Date().toISOString()}).eq('id',row().id).select().single();
+  $('#mok').disabled=false;
+  if(error){msg('La signature n’a pas pu être enregistrée. Réessayez.');return}
+  ctx.rows[S.type]=data;const i=ctx.docs.findIndex(x=>x.id===data.id);if(i>=0)ctx.docs[i]=data;
+  md.hidden=true;draw();toast('Document signé et verrouillé.');
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')md.hidden=true});
+
+/* ---------- démarrage ---------- */
+(async()=>{
+  const{data}=await sb.auth.getSession();
+  if(!data.session){location.replace('../connexion.html');return}
+  ctx.user=data.session.user;$('#who').textContent=ctx.user.email;
+  try{await loadAll()}catch(e){$('#load').textContent='Chargement impossible. Rechargez la page dans un instant.';return}
+  $('#load').hidden=true;$('#main').hidden=false;
+  banners();show('devis');
+})();
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.replace('../connexion.html')});
+</script>
+</body>
+</html>
