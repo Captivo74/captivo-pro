@@ -59,7 +59,7 @@
 <div>
 <div id="lockbn"></div>
 <div class="stage"><div class="paper-wrap"><article class="paper" id="doc" aria-live="polite"></article></div></div>
-<div class="actions"><button class="btn" id="sgn">Faire signer le client</button><button class="btn ghost" id="lnk">Envoyer un lien de signature</button><button class="btn ghost" id="sv">Enregistrer</button><button class="btn ghost" id="pr">Télécharger en PDF</button></div>
+<div class="actions"><button class="btn" id="sgn">Faire signer le client</button><button class="btn ghost" id="lnk">Envoyer un lien de signature</button><button class="btn ghost" id="psg">Signer (photographe)</button><button class="btn ghost" id="sv">Enregistrer</button><button class="btn ghost" id="pr">Télécharger en PDF</button></div>
 <p class="note" id="hint" style="margin-top:8px">Les textes juridiques sont des modèles : faites-les valider avant usage.</p>
 </div>
 </div>
@@ -69,14 +69,14 @@
 <div id="load" class="empty" style="margin:40px 20px">Chargement…</div>
 
 <div class="modal" id="m" hidden role="dialog" aria-modal="true" aria-label="Signature du client"><div class="mbox" id="mbody">
-<h2>Signature du client</h2>
-<label for="mnm">Nom et prénom du signataire</label><input id="mnm" autocomplete="off">
+<h2 id="mh">Signature du client</h2>
+<label for="mnm" id="mlb">Nom et prénom du signataire</label><input id="mnm" autocomplete="off">
 <div id="mq" hidden></div>
-<p style="margin-top:12px">Le client signe avec son doigt dans le cadre blanc.</p>
+<p style="margin-top:12px" id="mtx">Le client signe avec son doigt dans le cadre blanc.</p>
 <canvas id="cv" aria-label="Zone de signature"></canvas>
-<label class="chk"><input type="checkbox" id="mck"> Lu et approuvé</label>
+<label class="chk"><input type="checkbox" id="mck"> <span id="mckt">Lu et approuvé</span></label>
 <p id="mmsg" role="alert"></p>
-<div class="mrow"><button type="button" class="btn ghost" id="mclr">Effacer</button><button type="button" class="btn ghost" id="mcan">Annuler</button><button type="button" class="btn" id="mok">Valider la signature</button></div>
+<div class="mrow"><button type="button" class="btn ghost" id="muse" hidden>Utiliser ma signature enregistrée</button><button type="button" class="btn ghost" id="mclr">Effacer</button><button type="button" class="btn ghost" id="mcan">Annuler</button><button type="button" class="btn" id="mok">Valider la signature</button></div>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -153,10 +153,12 @@ function draw(){
   const r=row();
   const o={numero:r&&r.numero,logo:ctx.logo,date:r&&frD(r.created_at)};
   if(r&&r.signature){o.sig=r.signature;o.signer=r.signer_name;o.sigDate=frDT(r.signed_at)}
+  if(r&&r.ph_signature){o.phSig=r.ph_signature;o.phDate=frDT(r.ph_signed_at)}
   $('#doc').innerHTML=renderDoc(S,o);
   const fact=S.type==='facture',lk=locked();
   $('#sgn').hidden=fact||lk;$('#lnk').hidden=fact||lk;$('#sv').hidden=lk;
   $('#sgn').disabled=$('#lnk').disabled=$('#sv').disabled=!access();
+  $('#psg').hidden=!!(r&&r.ph_signed_at);$('#psg').disabled=!access();
   $('#fsOffre').hidden=S.type!=='contrat';
   $('#fsPh').disabled=false;$('#fsDoc').querySelectorAll('input,select,button').forEach(x=>x.disabled=lk);$('#fsDoc').style.opacity=lk?.55:1;
   $('#lockbn').innerHTML=lk?`<div class="banner"><b>Document signé le ${frDT(r.signed_at)}.</b> Il ne peut plus être modifié.<br><button class="btn ghost" id="dup" type="button">Dupliquer en brouillon</button></div>`:'';
@@ -236,7 +238,29 @@ $('#lnk').onclick=async()=>{
 };
 
 /* ---------- signature sur le téléphone du photographe ---------- */
-const md=$('#m'),cv=$('#cv');let cx,dr=false,ink=false,mdiff={};
+const md=$('#m'),cv=$('#cv');let cx,dr=false,ink=false,mdiff={};let mmode='client';
+function modalTexts(){
+  const ph=mmode==='ph';
+  $('#mh').textContent=ph?'Votre signature (photographe)':'Signature du client';
+  $('#mlb').textContent=ph?'Votre nom':'Nom et prénom du signataire';
+  $('#mtx').textContent=ph?'Signez avec votre doigt dans le cadre blanc.':'Le client signe avec son doigt dans le cadre blanc.';
+  $('#mckt').textContent=ph?'Mémoriser ma signature pour mes prochains documents':'Lu et approuvé';
+  $('#muse').hidden=!(ph&&ctx.profile&&ctx.profile.signature);
+  md.setAttribute('aria-label',ph?'Signature du photographe':'Signature du client');
+}
+async function phSign(dataUrl,remember){
+  const{data,error}=await sb.from('documents').update({ph_signature:dataUrl}).eq('id',row().id).select().single();
+  if(error){msg('Votre signature n’a pas pu être enregistrée. Réessayez.');return false}
+  ctx.rows[S.type]=data;const i=ctx.docs.findIndex(x=>x.id===data.id);if(i>=0)ctx.docs[i]=data;
+  if(remember){const r2=await sb.from('profiles').update({signature:dataUrl}).eq('id',ctx.user.id);if(!r2.error)ctx.profile.signature=dataUrl}
+  md.hidden=true;draw();toast('Votre signature a été ajoutée au document.');return true;
+}
+$('#psg').onclick=async()=>{
+  if(!access()){toast('Votre accès est terminé : choisissez une formule dans « Abonnement ».',true);return}
+  if(!locked()){const r=await saveDoc();if(!r)return}
+  if(!row())return;
+  mmode='ph';modalTexts();$('#mnm').value=S.ph.nom||'';$('#mq').hidden=true;$('#mq').innerHTML='';md.hidden=false;$('#mck').checked=!!(ctx.profile&&ctx.profile.signature);msg('');sizeCv()};
+$('#muse').onclick=async()=>{$('#muse').disabled=true;await phSign(ctx.profile.signature,false);$('#muse').disabled=false};
 function sizeCv(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx=cv.getContext('2d');cx.scale(d,d);cx.lineWidth=2.6;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#111';ink=false}
 const ptr=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);dr=true;ink=true;const[x,y]=ptr(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke()});
@@ -253,10 +277,15 @@ $('#mq').addEventListener('change',e=>{if(e.target.name&&e.target.name.startsWit
 $('#mq').addEventListener('click',e=>{const v=e.target.dataset.all;if(v){DIFF.forEach(([k])=>{mdiff[k]=S.offre[k]!==false?v:'non'});mq()}});
 $('#sgn').onclick=async()=>{
   const r=await saveDoc();if(!r)return;
+  mmode='client';modalTexts();
   mdiff=Object.assign({},S.diffusion||{});$('#mnm').value=S.cl.nom||'';md.hidden=false;$('#mck').checked=false;msg('');mq();sizeCv()};
 $('#mclr').onclick=()=>{msg('');sizeCv()};
 $('#mcan').onclick=()=>{md.hidden=true};
 $('#mok').onclick=async()=>{
+  if(mmode==='ph'){
+    if(!ink){msg('Signez dans le cadre blanc.');return}
+    $('#mok').disabled=true;await phSign(cv.toDataURL('image/png'),$('#mck').checked);$('#mok').disabled=false;return;
+  }
   const nm=$('#mnm').value.trim();
   if(nm.length<2){msg('Indiquez le nom du signataire.');return}
   if(S.type==='contrat'&&DIFF.some(([k])=>S.offre[k]!==false&&!mdiff[k])){msg('Le client doit répondre à chaque question sur la publication des photos avant de signer.');return}

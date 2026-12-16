@@ -67,7 +67,7 @@ const msg=t=>{$('#msg').textContent=t};
 
 function view(){
   const S=Object.assign({type:D.type},D.data);S.diffusion=diff;
-  $('#doc').innerHTML=CPR.renderDoc(S,{numero:D.numero,logo:D.logo});
+  $('#doc').innerHTML=CPR.renderDoc(S,{numero:D.numero,logo:D.logo,phSig:D.ph_sig||null,phDate:D.ph_signed_at?new Date(D.ph_signed_at).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Paris'}).replace(' ',' '):''});
 }
 function questions(){
   const S=D.data;
