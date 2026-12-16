@@ -61,6 +61,13 @@
 .vz-pages{list-style:none;margin:0;padding:0}.vz-pages li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-top:1px solid var(--line);color:#cfc7b8;font-size:.9rem}
 .vz-pages li b{color:var(--ink)}
 .vz-note{color:var(--mut);font-size:.8rem;margin-top:16px}
+.mt-st{padding:12px 14px;border-radius:10px;font-weight:600;font-size:14px}
+.mt-st.on{background:rgba(178,58,58,.15);color:#f08b8b;border:1px solid rgba(178,58,58,.4)}
+.mt-st.off{background:rgba(31,122,69,.15);color:#7fd4a2;border:1px solid rgba(31,122,69,.4)}
+.mt-ta{width:100%;min-height:96px;resize:vertical;background:#0f0e0c;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;padding:10px 12px;margin-top:6px}
+.mt-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn.ghost{background:transparent;color:#d6b678;border:1px solid rgba(214,182,120,.5);text-decoration:none;display:inline-flex;align-items:center}
+.btn.red{background:#b23a3a;color:#fff}
 </style>
 </head><body>
 <div class="top"><div><a href="/admin/"><img class="logo-img" alt="Captivo Pro" src="../assets/logo.svg"></a><span class="who"><small id="who">Panel admin</small><button id="inst" class="inst" type="button" hidden>Installer l'appli</button><button id="out" type="button" hidden>Déconnexion</button></span></div></div>
@@ -81,6 +88,7 @@
 <button role="tab" data-t="mb" aria-selected="false">Inscrits</button>
 <button role="tab" data-t="pn" aria-selected="false">Notifications</button>
 <button role="tab" data-t="vz" aria-selected="false">Visites</button>
+<button role="tab" data-t="mt" aria-selected="false">Maintenance</button>
 </div></div>
 
 <section data-s="ov">
@@ -112,6 +120,16 @@
 
 <section data-s="vz" hidden>
 <div class="card"><h2>Visites de <em>captivo-pro.fr</em></h2><p class="note">Combien de personnes viennent sur le site, jour par jour.</p><div id="vz">Chargement…</div></div>
+</section>
+<section data-s="mt" hidden>
+<div class="card"><h2>Mode <em>maintenance</em></h2>
+<p class="note">Quand il est activé, tout captivo-pro.fr (accueil, connexion, application, signature) affiche la page de maintenance. Toi, connecté en admin, tu continues de voir le site normalement.</p>
+<div class="mt-st" id="mst">Chargement…</div>
+<label for="mmsg" style="display:block;margin-top:16px">Message affiché aux visiteurs <span class="cnt">(facultatif)</span></label>
+<textarea id="mmsg" class="mt-ta" maxlength="600" placeholder="Nous améliorons Captivo Pro pour vous. Vos devis, contrats et factures sont en sécurité, et tout revient très vite !"></textarea>
+<div class="mt-act"><button class="btn" id="mtog" type="button" disabled>…</button><button class="btn ghost" id="msave" type="button">Enregistrer le message</button><a class="btn ghost" href="/?apercu-maintenance=1" target="_blank" rel="noopener">Voir la page</a></div>
+<p id="mres" role="status"></p>
+</div>
 </section>
 </main>
 <div id="load" class="empty" style="margin:40px 20px">Chargement…</div>
@@ -186,10 +204,28 @@ async function send(){
   if(!test&&data.sent){$('#pt').value='';$('#pb').value='';pv()}
   loadPush()}
 
+/* ---------- maintenance ---------- */
+let mOn=false;
+function drawMt(){const e=$('#mst'),b=$('#mtog');
+  e.className='mt-st '+(mOn?'on':'off');
+  e.textContent=mOn?'🔴 Le site est EN MAINTENANCE : les visiteurs voient la page de maintenance.':'🟢 Le site fonctionne normalement.';
+  b.textContent=mOn?'Remettre le site en ligne':'Activer la maintenance';b.className='btn'+(mOn?'':' red');b.disabled=false}
+async function loadMt(){const{data,error}=await sb.from('pro_settings').select('maintenance,message').eq('id',1).maybeSingle();
+  if(error||!data){$('#mst').textContent='Impossible de lire le réglage.';return}
+  mOn=!!data.maintenance;$('#mmsg').value=data.message||'';drawMt()}
+$('#mtog').onclick=async()=>{const on=!mOn;
+  if(on&&!confirm('Captivo Pro va afficher la page de maintenance à tout le monde (sauf toi). Continuer ?'))return;
+  $('#mtog').disabled=true;
+  const{error}=await sb.from('pro_settings').update({maintenance:on,message:$('#mmsg').value.trim()||null}).eq('id',1);
+  if(error){$('#mres').textContent='Erreur : '+error.message;$('#mtog').disabled=false;return}
+  mOn=on;drawMt();$('#mres').textContent=on?'Maintenance activée.':'Le site est de nouveau en ligne.'};
+$('#msave').onclick=async()=>{const{error}=await sb.from('pro_settings').update({message:$('#mmsg').value.trim()||null}).eq('id',1);
+  $('#mres').textContent=error?'Erreur : '+error.message:'Message enregistré.'};
+
 /* ---------- navigation ---------- */
 function show(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('section[data-s]').forEach(s=>s.hidden=s.dataset.s!==t);
-  if(t==='pn')loadPush();if(t==='vz')loadVisits();if(t==='mb')drawMembers()}
+  if(t==='pn')loadPush();if(t==='vz')loadVisits();if(t==='mb')drawMembers();if(t==='mt')loadMt()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 $('#q').oninput=drawMembers;$('#pt').oninput=pv;$('#pb').oninput=pv;$('#psend').onclick=send;
 

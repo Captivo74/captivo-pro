@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="assets/maintenance-pro.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Connexion · Captivo Pro</title>
 <meta name="theme-color" content="#080807">
@@ -128,7 +129,7 @@ forms.reset.onsubmit=async e=>{e.preventDefault();const pw=$('#rPwd').value;
  if(error)say('reset',trad(error.message));else{say('reset','Mot de passe modifié. Redirection…',true);setTimeout(()=>location.replace(APP),900)}};
 </script>
 <script src="assets/support-pro.js" defer></script>
-<script src="assets/pwa-pro.js" defer></script>
+<script src="assets/pwa-pro.js?v=2" defer></script>
 <script src="assets/visites-pro.js" defer></script>
 </body>
 </html>
