@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080807">
+<title>Captivo Pro : devis, contrats et factures pour photographes</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
+<style>
+:root{--bg:#080807;--panel:#121110;--ink:#F3EEE4;--mut:#A29B8B;--line:#2A2722;--ac:#d6b678;--onac:#080807;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Manrope,system-ui,sans-serif}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+nav .w{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
+nav img{height:34px;display:block}
+.btn{display:inline-block;font:600 .95rem Manrope,sans-serif;background:var(--ac);color:var(--onac);text-decoration:none;border-radius:8px;padding:11px 20px}
+.btn.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.hero{padding:56px 0 48px;text-align:center}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(2.2rem,6.5vw,4rem);max-width:15ch;margin:0 auto 18px}
+h1 em,h2 em{color:var(--ac)}
+.hero p{color:var(--mut);max-width:54ch;margin:0 auto 26px;font-size:1.08rem}
+.hero .btn{margin:4px}
+.sub{color:var(--mut);font-size:.88rem;margin-top:10px}
+section{padding:44px 0}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:24px;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:1.25rem;color:var(--ac);margin-bottom:6px}
+.card p{margin:0;color:var(--mut);font-size:.95rem}
+.navb{display:flex;align-items:center;gap:16px}
+.lnk{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
+.lnk:hover{color:var(--ac)}
+@media (max-width:420px){.navb{gap:10px}.navb .btn{padding:9px 14px}.lnk{font-size:.88rem}}
+.faq{max-width:700px;margin:0 auto}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:0 18px}
+.faq summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--ac);font-size:1.3rem;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.faq p{margin:0 0 16px;color:var(--mut)}
+.hrs{max-width:440px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
+.st{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:1.02rem;border-radius:99px;padding:9px 18px;border:1px solid}
+.st i{width:10px;height:10px;border-radius:50%;background:currentColor}
+.st.on{color:#3ddc97;background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.45)}
+.st.on i{animation:pl 1.8s infinite}
+.st.off{color:#ff6b61;background:rgba(255,107,97,.12);border-color:rgba(255,107,97,.45)}
+@keyframes pl{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.st i{animation:none!important}}
+.stn{color:var(--mut);margin:10px 0 16px;font-size:.92rem;min-height:1.4em}
+.wk{list-style:none;margin:0;padding:0;text-align:left}
+.wk li{display:flex;justify-content:space-between;gap:12px;padding:9px 4px;border-top:1px solid var(--line);color:var(--mut)}
+.wk li.today{color:var(--ink);font-weight:600}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:760px;margin:0 auto}
+.price.best{box-shadow:0 0 0 1px var(--ac)}
+.price h3{font-size:1.3rem;margin-bottom:8px}
+.tag{display:inline-block;background:var(--ac);color:var(--onac);font-size:.78rem;font-weight:600;border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.price{margin:0;background:var(--panel);border:1px solid var(--ac);border-radius:16px;padding:28px;text-align:center}
+.price b{font:400 3rem Georgia,serif;color:var(--ac)}
+.price ul{list-style:none;padding:0;margin:18px 0 22px;text-align:left}
+.price li{padding:7px 0;border-bottom:1px solid var(--line)}
+.price li::before{content:"✓ ";color:var(--ac)}
+.note{font-size:.82rem;color:var(--mut);margin-top:12px}
+.how{counter-reset:s}
+.how .card{position:relative;padding-top:24px}
+.how .card::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:18px;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--onac);display:grid;place-items:center;font-weight:800}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mut);font-size:.88rem;text-align:center}
+</style></head><body>
+<nav><div class="w"><img src="assets/logo.svg" alt="Captivo Pro"><span class="navb"><a class="lnk" href="connexion.html">Se connecter</a><a class="btn" href="connexion.html?mode=inscription">Essayer</a></span></div></nav>
+<header class="hero"><div class="w">
+<h1>Vos devis, contrats et factures, signés en <em>quelques secondes</em></h1>
+<p>Captivo Pro est l’outil des photographes indépendants : un seul formulaire, trois documents prêts à envoyer, et la signature du client directement sur votre téléphone.</p>
+<a class="btn" href="connexion.html?mode=inscription">Essayer gratuitement</a><a class="btn g" href="#tarif">Voir le tarif</a>
+<div class="sub">Offre des fêtes : janvier 2027 offert, puis à partir du 1er février 7,99 € par mois ou 85 € par an</div></div></header>
+<section><div class="w"><h2>Tout ce qu’il faut, <em>rien de superflu</em></h2>
+<div class="cards">
+<div class="card"><h3>Une saisie, trois documents</h3><p>Devis, contrat et facture se remplissent ensemble, sans recopier les informations.</p></div>
+<div class="card"><h3>Signature au doigt</h3><p>Le client signe sur votre téléphone, comme à la livraison d’un colis. Date et heure incluses.</p></div>
+<div class="card"><h3>Droit à l’image respecté</h3><p>Avant de signer, le client autorise ou refuse chaque lieu de publication : book, réseaux sociaux, site, publicité.</p></div>
+<div class="card"><h3>Conforme en France</h3><p>Micro-entreprise ou TVA 20 %, mentions légales, cession de droits d’auteur, IBAN et pénalités de retard.</p></div>
+<div class="card"><h3>Vos documents, suivis</h3><p>Brouillon, envoyé, signé, payé : retrouvez le statut de chaque devis et vos sommes à encaisser.</p></div>
+</div></div></section>
+<section><div class="w"><h2>Comment ça <em>marche</em></h2>
+<div class="cards how">
+<div class="card"><h3>Remplissez</h3><p>Client, séance, prestations, acompte.</p></div>
+<div class="card"><h3>Faites signer</h3><p>Le client signe avec son doigt, sur place ou à distance.</p></div>
+<div class="card"><h3>Suivez</h3><p>Statut et montants dans « Documents ».</p></div>
+</div></div></section>
+<section id="tarif"><div class="w"><h2>Deux formules, <em>un seul outil</em></h2><div class="plans">
+<div class="price"><h3>Mensuel</h3><div><b>7,99 €</b> par mois</div><p class="note" style="margin:4px 0 0">Janvier 2027 offert, payant dès le 1er février</p>
+<ul><li>Devis, contrats et factures illimités</li><li>Signature électronique sur téléphone</li><li>Votre logo et vos mentions légales</li><li>Tableau de bord des documents</li><li>Service pro et assistance inclus, contact à tout moment</li></ul>
+<a class="btn" href="connexion.html?mode=inscription">Commencer le mois gratuit</a></div><div class="price best"><span class="tag">Économisez 10,88 €</span><h3>Annuel</h3><div><b>85 €</b> par an</div><p class="note" style="margin:4px 0 0">Janvier 2027 offert, puis 85 € par an, soit 7,08 € par mois</p><ul><li>Devis, contrats et factures illimités</li><li>Signature électronique sur téléphone</li><li>Votre logo et vos mentions légales</li><li>Tableau de bord des documents</li><li>Service pro et assistance inclus, contact à tout moment</li></ul><a class="btn" href="connexion.html?mode=inscription">Commencer le mois gratuit</a></div></div></div></section>
+<section id="faq"><div class="w"><h2>Questions <em>fréquentes</em></h2><div class="faq"><details><summary>Que se passe-t-il après janvier ?</summary><p>Du 1er au 31 janvier 2027, tout est gratuit pour les nouveaux inscrits, sans carte bancaire. À partir du 1er février 2027, l’abonnement est payant : 7,99 € par mois ou 85 € par an.</p></details><details><summary>Quelle est la différence entre mensuel et annuel ?</summary><p>Les fonctionnalités sont identiques. L’annuel coûte 85 € au lieu de 95,88 €, soit 10,88 € d’économie.</p></details><details><summary>Puis-je résilier à tout moment ?</summary><p>Oui. Vous pouvez résilier votre abonnement à tout moment, sans engagement de durée.</p></details><details><summary>Puis-je être remboursé ?</summary><p>Oui, un remboursement au prorata de la période restante est possible. Les demandes se font uniquement par mail, à captivo.contact@gmail.com, en indiquant votre nom, votre prénom et votre numéro d’abonnement.</p></details><details><summary>Où trouver mon numéro d’abonnement ?</summary><p>Vous le trouvez de deux façons : dans votre compte, et sur la fiche d’abonnement que vous recevez par mail.</p></details><details><summary>Faut-il être en micro-entreprise ?</summary><p>Non. Vous choisissez « Micro-entreprise » (sans TVA) ou « TVA 20 % », et les mentions légales des documents s’adaptent.</p></details><details><summary>Le client doit-il installer quelque chose pour signer ?</summary><p>Non. Il signe avec son doigt sur votre téléphone, ou depuis chez lui avec un lien que vous lui envoyez, sans application ni compte.</p></details><details><summary>La signature a-t-elle une valeur légale ?</summary><p>La signature est enregistrée avec la date, l’heure et la mention « lu et approuvé ». Il s’agit d’une signature électronique simple, qui peut servir d’élément de preuve. Pour un besoin précis, nous vous conseillons de faire valider vos modèles de contrat par un professionnel du droit.</p></details><details><summary>Comment joindre le service pro ?</summary><p>Le service pro est inclus dans l’abonnement. Écrivez-nous à captivo.contact@gmail.com.</p></details></div></div></section>
+<section id="contact"><div class="w"><h2>Nos <em>horaires</em></h2><div class="hrs"><div id="st" class="st off" role="status"><i></i><span id="stt">Horaires</span></div><p id="stn" class="stn"></p><ul class="wk" id="wk"></ul><p class="stn" style="margin:18px 0 10px">Une question ? Écrivez-nous à tout moment.</p><a class="btn" style="overflow-wrap:anywhere" href="mailto:captivo.contact@gmail.com">captivo.contact@gmail.com</a></div></div></section>
+<footer><div class="w">© 2026 Captivo Pro — <a href="mailto:captivo.contact@gmail.com" style="color:var(--ac)">captivo.contact@gmail.com</a><br><a href="mentions-legales.html" style="color:var(--mut)">Mentions légales</a> · <a href="cgv.html" style="color:var(--mut)">Conditions de vente</a> · <a href="confidentialite.html" style="color:var(--mut)">Confidentialité</a></div></footer>
+<script>
+(function(){
+const G=id=>document.getElementById(id);
+const N=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const slots=d=>d>=1&&d<=5?[[8,12],[14,20]]:[];
+function now(){const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()).forEach(x=>o[x.type]=x.value);return{d:{Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[o.weekday],h:(+o.hour%24)+(+o.minute)/60}}
+function render(){
+ const n=now(),s=slots(n.d),cur=s.find(x=>n.h>=x[0]&&n.h<x[1]),st=G('st');let note='';
+ if(cur){st.className='st on';G('stt').textContent='Ouvert maintenant';note='Jusqu’à '+cur[1]+'h'}
+ else{st.className='st off';G('stt').textContent='Fermé';const l=s.find(x=>x[0]>n.h);
+  if(l)note='Réouverture aujourd’hui à '+l[0]+'h';
+  else for(let k=1;k<=7;k++){const d=(n.d+k)%7,t=slots(d);if(t.length){note='Réouverture '+(k===1?'demain':N[d].toLowerCase())+' à '+t[0][0]+'h';break}}}
+ G('stn').textContent=note;
+ G('wk').innerHTML=[1,2,3,4,5,6,0].map(d=>'<li'+(d===n.d?' class="today"':'')+'><span>'+N[d]+'</span><span>'+(slots(d).length?'8h – 12h, 14h – 20h':'Fermé')+'</span></li>').join('');
+}
+render();setInterval(render,30000);
+})();
+</script>
+</body></html>

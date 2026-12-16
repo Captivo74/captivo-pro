@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Signer le document · Captivo Pro</title>
+<meta name="theme-color" content="#080807">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.wrap{max-width:760px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.box h2{font:400 1.3rem Georgia,serif;color:var(--ac);margin:0 0 6px}
+#cv{height:200px}
+.done{text-align:center;padding:30px 10px}
+.done h2{font-size:1.6rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><div><img class="logo-img" alt="Captivo Pro" src="assets/logo.svg"><span class="badge">Signature sécurisée</span></div></div>
+<main class="wrap">
+<div id="load" class="empty">Chargement du document…</div>
+<div id="bad" class="empty" hidden>Ce lien est invalide, expiré ou le document a déjà été signé. Contactez votre photographe pour recevoir un nouveau lien.</div>
+<div id="ok" hidden>
+  <div class="title"><div><h1>Document à <em>signer</em></h1><p id="intro"></p></div></div>
+  <div class="stage"><div class="paper-wrap"><article class="paper" id="doc"></article></div></div>
+
+  <div class="box" id="qBox" hidden>
+    <h2>Publication de vos photos</h2>
+    <p class="note">Avant de signer, indiquez pour chaque lieu si vous autorisez le photographe à publier les photos.</p>
+    <div class="qrow"><button type="button" class="btn ghost" id="allYes">J’autorise partout</button><button type="button" class="btn ghost" id="allNo">Aucune publication</button></div>
+    <div id="qs"></div>
+  </div>
+
+  <div class="box">
+    <h2>Votre signature</h2>
+    <label for="nm">Votre nom et prénom</label><input id="nm" autocomplete="name">
+    <label>Signez avec le doigt dans le cadre blanc</label>
+    <canvas id="cv" aria-label="Zone de signature"></canvas>
+    <label class="chk"><input type="checkbox" id="ck"> Lu et approuvé</label>
+    <p id="msg" role="alert" style="color:#ff8a7a;min-height:1.3em;margin:8px 0 0"></p>
+    <div class="mrow"><button class="btn ghost" id="clr" type="button">Effacer</button><button class="btn" id="go" type="button">Signer le document</button></div>
+    <p class="note" style="margin-top:10px">En signant, vous reconnaissez avoir lu le document. Signature électronique simple, enregistrée avec la date et l’heure.</p>
+  </div>
+</div>
+<div id="fin" class="box done" hidden><h2>Merci, c’est signé</h2><p id="finTxt" class="note"></p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/render.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const tok=new URLSearchParams(location.search).get('t')||'';
+let D=null,diff={},ink=false,dr=false,cx;
+const cv=$('#cv');
+function sizeCv(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx=cv.getContext('2d');cx.scale(d,d);cx.lineWidth=2.6;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#111';ink=false}
+const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);dr=true;ink=true;const[x,y]=pt(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke()});
+cv.addEventListener('pointermove',e=>{if(!dr)return;const[x,y]=pt(e);cx.lineTo(x,y);cx.stroke();cx.beginPath();cx.moveTo(x,y)});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{dr=false}));
+$('#clr').onclick=()=>{$('#msg').textContent='';sizeCv()};
+const msg=t=>{$('#msg').textContent=t};
+
+function view(){
+  const S=Object.assign({type:D.type},D.data);S.diffusion=diff;
+  $('#doc').innerHTML=CPR.renderDoc(S,{numero:D.numero,logo:D.logo});
+}
+function questions(){
+  const S=D.data;
+  $('#qs').innerHTML=CPR.DIFF.filter(([k])=>CPR.offered(S,k)).map(([k,l])=>`<div class="dq"><p>${CPR.esc(l)}</p><div class="opt"><label><input type="radio" name="q_${k}" value="oui"${diff[k]==='oui'?' checked':''}> J’autorise</label><label><input type="radio" name="q_${k}" value="non"${diff[k]==='non'?' checked':''}> Je n’autorise pas</label></div>${k==='ailleurs'?'<small>Attention : « partout ailleurs » autorise toute autre publication, sans limite de lieu.</small>':''}</div>`).join('');
+}
+$('#qs').addEventListener('change',e=>{if(e.target.name&&e.target.name.startsWith('q_')){diff[e.target.name.slice(2)]=e.target.value;view()}});
+function setAll(v){CPR.DIFF.forEach(([k])=>{diff[k]=CPR.offered(D.data,k)?v:'non'});questions();view()}
+$('#allYes').onclick=()=>setAll('oui');$('#allNo').onclick=()=>setAll('non');
+
+$('#go').onclick=async()=>{
+  const nm=$('#nm').value.trim();
+  if(D.type==='contrat'){
+    const miss=CPR.DIFF.filter(([k])=>CPR.offered(D.data,k)&&!diff[k]);
+    if(miss.length){msg('Répondez à chaque question sur la publication des photos avant de signer.');$('#qBox').scrollIntoView({behavior:'smooth'});return}
+  }
+  if(nm.length<2){msg('Indiquez votre nom et prénom.');return}
+  if(!ink){msg('Signez dans le cadre blanc.');return}
+  if(!$('#ck').checked){msg('Cochez « Lu et approuvé » pour continuer.');return}
+  const full={};if(D.type==='contrat')CPR.DIFF.forEach(([k])=>{full[k]=CPR.offered(D.data,k)?diff[k]:'non'});
+  $('#go').disabled=true;msg('');
+  const{error}=await sb.rpc('sign_document',{tok,signer:nm,sig:cv.toDataURL('image/png'),diff:D.type==='contrat'?full:null});
+  if(error){$('#go').disabled=false;msg(/expiré|déjà/i.test(error.message)?'Ce lien a expiré ou a déjà été utilisé.':'La signature n’a pas pu être enregistrée. Réessayez.');return}
+  $('#ok').hidden=true;$('#fin').hidden=false;$('#finTxt').textContent='Votre signature a bien été enregistrée. Votre photographe la retrouvera dans son espace.';
+  window.scrollTo(0,0);
+};
+
+(async()=>{
+  if(!/^[a-f0-9]{20,}$/.test(tok)){$('#load').hidden=true;$('#bad').hidden=false;return}
+  const{data,error}=await sb.rpc('get_document_for_signing',{tok});
+  $('#load').hidden=true;
+  if(error||!data){$('#bad').hidden=false;return}
+  D=data;diff={};
+  $('#intro').textContent=(D.type==='contrat'?'Contrat':'Devis')+' n° '+D.numero+' de '+(D.data.ph&&D.data.ph.nom||'votre photographe')+'. Lisez-le puis signez en bas de la page.';
+  $('#ok').hidden=false;
+  if(D.type==='contrat'){$('#qBox').hidden=false;questions()}
+  $('#nm').value=(D.data.cl&&D.data.cl.nom)||'';
+  view();sizeCv();
+  window.addEventListener('resize',()=>{if(!ink)sizeCv()});
+})();
+</script>
+</body>
+</html>

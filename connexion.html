@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connexion · Captivo Pro</title>
+<meta name="theme-color" content="#080807">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+body{min-height:100vh;display:flex;flex-direction:column}
+.box{width:100%;max-width:420px;margin:32px auto;padding:0 16px}
+.box .logo-img{height:40px;margin:0 auto 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card h1{font:400 1.8rem/1.15 Georgia,serif;margin:0 0 4px}
+.card h1 em{color:var(--ac)}
+.card p.lead{margin:0 0 14px;color:var(--mut);font-size:.92rem}
+.card .btn{width:100%;margin-top:16px}
+.msg{min-height:1.3em;margin:10px 0 0;font-size:.9rem}
+.msg.err{color:#ff8a7a}.msg.ok{color:#3ddc97}
+.sw{text-align:center;margin-top:16px;font-size:.9rem;color:var(--mut)}
+.sw a,.lk{color:var(--ac);background:none;border:0;font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.legal{font-size:.82rem;color:var(--mut)}
+.legal a{color:var(--ac)}
+.back{text-align:center;margin-top:18px;font-size:.88rem}
+.back a{color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="box">
+<a href="index.html"><img class="logo-img" alt="Captivo Pro" src="assets/logo.svg"></a>
+<div class="card">
+
+<form id="fLogin" novalidate>
+<h1>Bon retour <em>parmi nous</em></h1>
+<p class="lead">Connectez-vous à votre espace Captivo Pro.</p>
+<label for="lEmail">Adresse mail</label><input id="lEmail" type="email" autocomplete="email" required>
+<label for="lPwd">Mot de passe</label><input id="lPwd" type="password" autocomplete="current-password" required>
+<button class="btn" type="submit">Se connecter</button>
+<p class="msg" role="alert"></p>
+<p class="sw"><button type="button" class="lk" data-go="forgot">Mot de passe oublié ?</button></p>
+<p class="sw">Pas encore de compte ? <button type="button" class="lk" data-go="signup">Créer mon compte</button></p>
+</form>
+
+<form id="fSignup" hidden novalidate>
+<h1>Créez votre <em>compte</em></h1>
+<p class="lead">Janvier 2027 offert, sans carte bancaire. Abonnement payant à partir du 1er février 2027.</p>
+<label for="sEmail">Adresse mail</label><input id="sEmail" type="email" autocomplete="email" required>
+<label for="sPwd">Mot de passe (10 caractères minimum)</label><input id="sPwd" type="password" autocomplete="new-password" minlength="10" required>
+<label class="chk-inline legal" style="margin-top:14px"><input type="checkbox" id="sOk"> <span>J’accepte les <a href="cgv.html" target="_blank" rel="noopener">conditions générales de vente</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+<button class="btn" type="submit">Créer mon compte</button>
+<p class="msg" role="alert"></p>
+<p class="sw">Déjà un compte ? <button type="button" class="lk" data-go="login">Se connecter</button></p>
+</form>
+
+<form id="fForgot" hidden novalidate>
+<h1>Mot de passe <em>oublié</em></h1>
+<p class="lead">Indiquez votre adresse mail, nous vous envoyons un lien pour choisir un nouveau mot de passe.</p>
+<label for="fEmail">Adresse mail</label><input id="fEmail" type="email" autocomplete="email" required>
+<button class="btn" type="submit">Envoyer le lien</button>
+<p class="msg" role="alert"></p>
+<p class="sw"><button type="button" class="lk" data-go="login">Retour à la connexion</button></p>
+</form>
+
+<form id="fReset" hidden novalidate>
+<h1>Nouveau <em>mot de passe</em></h1>
+<p class="lead">Choisissez un nouveau mot de passe (10 caractères minimum).</p>
+<label for="rPwd">Nouveau mot de passe</label><input id="rPwd" type="password" autocomplete="new-password" minlength="10" required>
+<button class="btn" type="submit">Enregistrer</button>
+<p class="msg" role="alert"></p>
+</form>
+
+</div>
+<p class="back"><a href="index.html">← Retour à la présentation</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const forms={login:$('#fLogin'),signup:$('#fSignup'),forgot:$('#fForgot'),reset:$('#fReset')};
+const APP='app/index.html';
+const appUrl=()=>new URL('app/',location.href).href;
+function go(m){Object.entries(forms).forEach(([k,f])=>f.hidden=k!==m);document.querySelectorAll('.msg').forEach(p=>{p.textContent='';p.className='msg'})}
+function say(f,t,ok){const p=forms[f].querySelector('.msg');p.textContent=t;p.className='msg '+(ok?'ok':'err')}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+const trad=m=>{m=String(m||'');
+ if(/Invalid login/i.test(m))return'Adresse mail ou mot de passe incorrect.';
+ if(/Email not confirmed/i.test(m))return'Confirmez d’abord votre adresse avec le mail que nous vous avons envoyé.';
+ if(/already registered/i.test(m))return'Un compte existe déjà avec cette adresse. Connectez-vous.';
+ if(/rate limit|too many/i.test(m))return'Trop de tentatives. Réessayez dans quelques minutes.';
+ if(/at least|weak|short/i.test(m))return'Mot de passe trop court ou trop simple.';
+ return'Une erreur est survenue. Réessayez dans un instant.'};
+const mail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+let recovery=/type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;go('reset')}});
+if(recovery)go('reset');
+else if(new URLSearchParams(location.search).get('mode')==='inscription')go('signup');
+sb.auth.getSession().then(({data})=>{if(data.session&&!recovery&&!/type=recovery/.test(location.hash))location.replace(APP)});
+
+forms.login.onsubmit=async e=>{e.preventDefault();const em=$('#lEmail').value.trim(),pw=$('#lPwd').value;
+ if(!mail(em)||!pw){say('login','Indiquez votre adresse mail et votre mot de passe.');return}
+ const b=e.submitter;b.disabled=true;
+ const{error}=await sb.auth.signInWithPassword({email:em,password:pw});b.disabled=false;
+ if(error)say('login',trad(error.message));else location.replace(APP)};
+
+forms.signup.onsubmit=async e=>{e.preventDefault();const em=$('#sEmail').value.trim(),pw=$('#sPwd').value;
+ if(!mail(em)){say('signup','Adresse mail invalide.');return}
+ if(pw.length<10){say('signup','Le mot de passe doit faire au moins 10 caractères.');return}
+ if(!$('#sOk').checked){say('signup','Cochez l’acceptation des conditions pour continuer.');return}
+ const b=e.submitter;b.disabled=true;
+ const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:appUrl()}});b.disabled=false;
+ if(error){say('signup',trad(error.message));return}
+ if(data.session)location.replace(APP);
+ else say('signup','Compte créé. Ouvrez le mail que nous venons de vous envoyer pour confirmer votre adresse. Pensez à regarder vos courriers indésirables.',true)};
+
+forms.forgot.onsubmit=async e=>{e.preventDefault();const em=$('#fEmail').value.trim();
+ if(!mail(em)){say('forgot','Adresse mail invalide.');return}
+ const b=e.submitter;b.disabled=true;
+ const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:new URL('connexion.html',location.href).href});b.disabled=false;
+ if(error)say('forgot',trad(error.message));else say('forgot','Si un compte existe avec cette adresse, un mail vient d’être envoyé.',true)};
+
+forms.reset.onsubmit=async e=>{e.preventDefault();const pw=$('#rPwd').value;
+ if(pw.length<10){say('reset','Le mot de passe doit faire au moins 10 caractères.');return}
+ const{error}=await sb.auth.updateUser({password:pw});
+ if(error)say('reset',trad(error.message));else{say('reset','Mot de passe modifié. Redirection…',true);setTimeout(()=>location.replace(APP),900)}};
+</script>
+</body>
+</html>
